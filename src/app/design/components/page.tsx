@@ -1,5 +1,11 @@
 import type { Metadata } from "next"
 import { Plus, Ticket } from "@phosphor-icons/react/ssr"
+import { PosterFallback } from "@/components/chat/poster-fallback"
+import { EventCalendar } from "@/components/chat/event-calendar"
+import { EventDirections } from "@/components/chat/event-directions"
+import { EventRideOptions } from "@/components/chat/event-ride-options"
+import { EventLineup } from "@/components/chat/event-lineup"
+import { EventMap } from "@/components/chat/event-map"
 import { ArtistSearchResult } from "@/components/chat/artist-search-result"
 import { MultipleEventResults } from "@/components/chat/multiple-event-results"
 import { SingleEventResult } from "@/components/chat/single-event-result"
@@ -9,12 +15,8 @@ import { ComposerDemo } from "@/components/design/composer-demo"
 import { PageHeader } from "@/components/design/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Switch } from "@/components/ui/switch"
 import { davidoExample } from "@/lib/mocks/artists"
-import { eventExample, eventGroups, sykeReplyExample } from "@/lib/mocks/events"
+import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions, sykeReplyExample } from "@/lib/mocks/events"
 
 export const metadata: Metadata = { title: "Components" }
 
@@ -102,6 +104,33 @@ export default function ComponentsPage() {
           <MultipleEventResults groups={eventGroups} />
         </Block>
 
+        <Block title="Event lineup" note="Announced artists, on its own or inside the event details.">
+          <div className="w-full max-w-chat-result">
+            <EventLineup lineup={eventExample.details.lineup} />
+          </div>
+        </Block>
+
+        <Block title="Poster fallback" note="Stands in when an event has no poster. The colour is picked from the title, so each event keeps its own.">
+          {["Davido", "Simi Live", "Lagos Biennial", "Aso-Oke Festival", "Waje", "Victony", "Elite Fest", "Flytime Fest"].map((title) => (
+            <PosterFallback key={title} title={title} className="aspect-[3/4] w-20 rounded-lg" />
+          ))}
+        </Block>
+
+        <Block title="Event calendar" note="Posters stacked on each day, with a pill for how many events are on.">
+          <EventCalendar month="2026-12" events={eventCalendarEvents} />
+        </Block>
+
+        <Block title="Event map" note="Poster pins; tap one for details, or expand for the full screen.">
+          <EventMap pins={eventMapPins} />
+        </Block>
+
+        <Block title="Event directions" note="The route and trip time, then ways to get there.">
+          <div className="w-full max-w-chat-result space-y-3">
+            <EventDirections directions={eventDirections} />
+            <EventRideOptions options={eventRideOptions} />
+          </div>
+        </Block>
+
         <Block title="Artist search result">
           <ArtistSearchResult artist={davidoExample} />
         </Block>
@@ -111,36 +140,6 @@ export default function ComponentsPage() {
           <Badge variant="secondary">Selling fast</Badge>
           <Badge variant="outline">Music</Badge>
           <Badge variant="ghost">Draft</Badge>
-        </Block>
-
-        <Block title="Input and switch">
-          <Input className="max-w-xs" placeholder="Events in Nigeria this December…" />
-          <label className="flex items-center gap-2 text-body">
-            <Switch defaultChecked /> Event reminders
-          </label>
-        </Block>
-
-        <Block title="Card">
-          <Card className="w-full max-w-sm">
-            <CardHeader>
-              <CardTitle>Lagos Sunset Sessions</CardTitle>
-              <CardDescription>Sat 26 Dec · 4 PM · Landmark Beach, Oniru</CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-body-bold">from ₦15,000</span>
-              <Button size="sm">Add to plan</Button>
-            </CardContent>
-          </Card>
-        </Block>
-
-        <Block title="Skeleton" note="Loading placeholder.">
-          <div className="flex w-full max-w-sm items-center gap-3">
-            <Skeleton className="size-14 rounded-2xl" />
-            <div className="flex-1 space-y-2">
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
-            </div>
-          </div>
         </Block>
       </div>
     </>

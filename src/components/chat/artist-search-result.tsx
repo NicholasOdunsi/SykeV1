@@ -57,8 +57,8 @@ function ConcertRow({ concert }: { concert: Concert }) {
           </Button>
         </div>
         {concert.priceRange && (
-          <p className="col-span-2 flex items-center gap-1 text-xs font-semibold @[340px]:mt-0.5 @[340px]:text-body-bold">
-            <Tag size={14} weight="fill" className="shrink-0" aria-hidden="true" />
+          <p className="col-span-2 flex items-center gap-1 text-xs/[18px] font-medium @[340px]:mt-0.5">
+            <Tag size={12} weight="fill" className="shrink-0" aria-hidden="true" />
             {concert.priceRange}
           </p>
         )}
