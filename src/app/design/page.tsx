@@ -9,7 +9,7 @@ const sections = [
   { href: "/design/typography", title: "Typography", note: `${typeScale.length} styles in DM Sans`, icon: TextAa },
   { href: "/design/icons", title: "Icons", note: "Phosphor, in six weights", icon: Shapes },
   { href: "/design/radius", title: "Radius", note: "One corner radius: 4px", icon: Square },
-  { href: "/design/components", title: "Components", note: "Buttons, inputs, cards and more", icon: SquaresFour },
+  { href: "/design/components", title: "Components", note: "Buttons, badges, chat results and more", icon: SquaresFour },
 ]
 
 export default function DesignOverview() {
