@@ -43,8 +43,8 @@ export function SingleEventResult({ event }: { event: EventResult }) {
               <span className="min-w-0 break-words">{event.venue}</span>
               <span data-slot="event-time" className="hidden text-xs sm:inline @[360px]:text-body">{event.time}</span>
             </div>
-            <p className="flex items-center gap-1 text-body-bold @[380px]:text-body-lg-bold">
-              <Tag size={14} weight="fill" className="shrink-0" aria-hidden="true" />
+            <p className="flex items-center gap-1 text-xs/[18px] font-medium">
+              <Tag size={12} weight="fill" className="shrink-0" aria-hidden="true" />
               From {event.price}
             </p>
           </div>

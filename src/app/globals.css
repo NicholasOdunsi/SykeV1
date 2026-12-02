@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------
+   Brand tokens
+   Source of truth for the Syke palette (G0 to G900) and type scale.
+   Classes: bg-g20, text-g500, border-g30 ... and text-body, text-title-screen ...
+   `static` keeps every token as a CSS variable even when no class uses it
+   yet, because the semantic colors below point at them.
+   ------------------------------------------------------------------ */
+@theme static {
+  /* Color: grayscale */
+  --color-g0: #ffffff;
+  --color-g10: #fafafa;
+  --color-g20: #f5f5f5;
+  --color-g30: #ececec;
+  --color-g40: #e0e0e0;
+  --color-g50: #c4c4c4;
+  --color-g60: #b5b5b5;
+  --color-g70: #a9a9a9;
+  --color-g80: #9b9b9b;
+  --color-g90: #8d8d8d;
+  --color-g100: #7e7e7e;
+  --color-g200: #707070;
+  --color-g300: #626262;
+  --color-g400: #565656;
+  --color-g500: #484848;
+  --color-g600: #3c3c3c;
+  --color-g700: #2b2b2b;
+  --color-g800: #1d1d1d;
+  --color-g900: #111111;
+
+  /* Type scale: size / line-height / weight (DM Sans) */
+  --text-link: 14px;
+  --text-link--line-height: 22px;
+  --text-link--font-weight: 600;
+
+  --text-link-lg: 14px;
+  --text-link-lg--line-height: 24px;
+  --text-link-lg--font-weight: 600;
+
+  --text-body-bold: 14px;
+  --text-body-bold--line-height: 22px;
+  --text-body-bold--font-weight: 600;
+
+  --text-body: 14px;
+  --text-body--line-height: 22px;
+  --text-body--font-weight: 400;
+
+  --text-body-lg-bold: 16px;
+  --text-body-lg-bold--line-height: 24px;
+  --text-body-lg-bold--font-weight: 600;
+
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--font-weight: 400;
+
+  --text-title-group: 14px;
+  --text-title-group--line-height: 20px;
+  --text-title-group--font-weight: 500;
+
+  --text-title-body: 18px;
+  --text-title-body--line-height: 24px;
+  --text-title-body--font-weight: 600;
+
+  --text-title-subsection: 22px;
+  --text-title-subsection--line-height: 28px;
+  --text-title-subsection--font-weight: 600;
+
+  --text-title-screen: 30px;
+  --text-title-screen--line-height: 34px;
+  --text-title-screen--font-weight: 600;
+
+  --container-chat-result: 420px;
+
+  /* Motion: easing curves from the animate skill (.agents/skills/animate).
+     --ease-out replaces Tailwind's weaker built-in, so the ease-out class gets the strong curve. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Pressable elements: press feedback (160ms, strong ease-out), color changes on the
+   standard ease. Named properties only, never transition: all.
+   Tailwind v4 scale-* sets the standalone `scale` property, not `transform`, so `scale`
+   has to be the property that transitions. */
+@utility transition-press {
+  transition:
+    scale 160ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Surfaces that change on focus or state (not press): colors only, on the standard ease. */
+@utility transition-surface {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+/* Ticket cut: the outline of a ticket. A half-circle bites out of the top and bottom where the stub
+   tears off, `--stub` from the right edge, and out of each side at the middle. Set `--stub` to the
+   stub's width. It's a mask, so shadows and outlines can't follow the edge: put a drop-shadow on the
+   parent, and show state with colour. */
+@utility ticket-cut {
+  --notch: 9px;
+  mask-image:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle var(--notch) at 0 50%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch));
+  mask-composite: intersect;
+}
+
+/* Glass: a translucent, blurred material for floating surfaces (composer, bars, sheets).
+   It only reads over content, so float it above scrolling content, and never stack one glass
+   surface on another. The bright inset line is light catching the edge; the shadow is depth.
+   It follows --background, so it turns dark in dark mode. Falls back to a near-solid surface
+   without backdrop-filter, with reduced transparency, or with increased contrast. */
+@utility glass {
+  background-color: color-mix(in oklab, var(--background) 58%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid color-mix(in oklab, var(--background) 70%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 80%, transparent),
+    0 1px 2px color-mix(in oklab, var(--color-g900) 6%, transparent),
+    0 10px 28px color-mix(in oklab, var(--color-g900) 10%, transparent);
+
+  @supports not (backdrop-filter: blur(1px)) {
+    background-color: color-mix(in oklab, var(--background) 92%, transparent);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: color-mix(in oklab, var(--background) 94%, transparent);
+  }
+  @media (prefers-contrast: more) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--background);
+    border-color: var(--color-g400);
+  }
+}
+
+.dark .glass {
+  border-color: color-mix(in oklab, white 12%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 14%, transparent),
+    0 10px 28px rgb(0 0 0 / 34%);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-dm-mono), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Every corner is 4px. All steps resolve to the one brand radius, so no component can drift larger. */
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+}
+
+/* Semantic colors, light. Every value is a palette token. */
+:root {
+  --background: var(--color-g0);
+  --foreground: var(--color-g900);
+  --card: var(--color-g0);
+  --card-foreground: var(--color-g900);
+  --popover: var(--color-g0);
+  --popover-foreground: var(--color-g900);
+  --primary: var(--color-g900);
+  --primary-foreground: var(--color-g0);
+  --secondary: var(--color-g20);
+  --secondary-foreground: var(--color-g900);
+  --muted: var(--color-g20);
+  --muted-foreground: var(--color-g200);
+  --accent: var(--color-g20);
+  --accent-foreground: var(--color-g900);
+  /* Not in the palette yet: kept from shadcn until a red is chosen */
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: var(--color-g30);
+  --input: var(--color-g40);
+  --ring: var(--color-g400);
+  --chart-1: var(--color-g50);
+  --chart-2: var(--color-g100);
+  --chart-3: var(--color-g300);
+  --chart-4: var(--color-g500);
+  --chart-5: var(--color-g700);
+  --radius: 4px;
+  --sidebar: var(--color-g10);
+  --sidebar-foreground: var(--color-g900);
+  --sidebar-primary: var(--color-g900);
+  --sidebar-primary-foreground: var(--color-g0);
+  --sidebar-accent: var(--color-g20);
+  --sidebar-accent-foreground: var(--color-g900);
+  --sidebar-border: var(--color-g30);
+  --sidebar-ring: var(--color-g400);
+}
+
+/* Semantic colors, dark: the same palette, inverted. */
+.dark {
+  --background: var(--color-g900);
+  --foreground: var(--color-g0);
+  --card: var(--color-g800);
+  --card-foreground: var(--color-g0);
+  --popover: var(--color-g800);
+  --popover-foreground: var(--color-g0);
+  --primary: var(--color-g0);
+  --primary-foreground: var(--color-g900);
+  --secondary: var(--color-g700);
+  --secondary-foreground: var(--color-g0);
+  --muted: var(--color-g700);
+  --muted-foreground: var(--color-g80);
+  --accent: var(--color-g700);
+  --accent-foreground: var(--color-g0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: var(--color-g600);
+  --input: var(--color-g600);
+  --ring: var(--color-g200);
+  --chart-1: var(--color-g700);
+  --chart-2: var(--color-g300);
+  --chart-3: var(--color-g100);
+  --chart-4: var(--color-g50);
+  --chart-5: var(--color-g30);
+  --sidebar: var(--color-g800);
+  --sidebar-foreground: var(--color-g0);
+  --sidebar-primary: var(--color-g0);
+  --sidebar-primary-foreground: var(--color-g900);
+  --sidebar-accent: var(--color-g700);
+  --sidebar-accent-foreground: var(--color-g0);
+  --sidebar-border: var(--color-g600);
+  --sidebar-ring: var(--color-g200);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground text-body;
+  }
+  html {
+    @apply font-sans;
+    /* Phone baseline (mobile-native skill): no gray flash on tap, no font inflation in landscape */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+  }
+  /* Taps fire immediately (no double-tap-zoom wait), and a long-press on a control must not select its label */
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"] {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

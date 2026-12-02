@@ -3,11 +3,12 @@
 import { useState } from "react"
 import Image from "next/image"
 import { CalendarHeart, Tag, Ticket } from "@phosphor-icons/react"
+import { PosterFallback } from "@/components/chat/poster-fallback"
 import { Button, buttonVariants } from "@/components/ui/button"
 
 type EventListEntry = {
   title: string
-  posterSrc: string
+  posterSrc?: string
   venue: string
   priceLabel: string
   ticketHref: string
@@ -25,9 +26,13 @@ function EventListRow({ event }: { event: EventListEntry }) {
 
   return (
     <li className="flex items-start gap-2.5">
-      <Image src={event.posterSrc} alt="" width={64} height={64} className="size-10 shrink-0 rounded-lg object-cover @[240px]:size-12 @[340px]:size-16" />
+      {event.posterSrc ? (
+        <Image src={event.posterSrc} alt="" width={64} height={64} className="size-10 shrink-0 rounded-lg object-cover object-[35%_center] @[240px]:size-12 @[340px]:size-16" />
+      ) : (
+        <PosterFallback title={event.title} className="size-10 shrink-0 rounded-lg @[240px]:size-12 @[340px]:size-16" />
+      )}
       <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-1 gap-y-1 @[340px]:gap-y-0">
-        <h4 title={event.title} className="truncate text-body-bold @[260px]:text-body-lg-bold @[340px]:text-title-body">{event.title}</h4>
+        <h4 title={event.title} className="truncate text-[13px]/[18px] font-semibold @[260px]:text-[14px]/[22px]">{event.title}</h4>
         <p title={event.venue} className="col-start-1 row-start-2 truncate text-xs text-muted-foreground @[340px]:text-body">{event.venue}</p>
         <div className="col-start-2 row-span-2 row-start-1 flex">
           <a
@@ -48,8 +53,8 @@ function EventListRow({ event }: { event: EventListEntry }) {
             <CalendarHeart weight={saved ? "fill" : "regular"} aria-hidden="true" />
           </Button>
         </div>
-        <p className="col-span-2 flex items-center gap-1 text-xs font-semibold @[340px]:mt-0.5 @[340px]:text-body-bold">
-          <Tag size={14} weight="fill" className="shrink-0" aria-hidden="true" />
+        <p className="col-span-2 flex items-center gap-1 text-xs/[18px] font-medium @[340px]:mt-0.5">
+          <Tag size={12} weight="fill" className="shrink-0" aria-hidden="true" />
           {event.priceLabel}
         </p>
       </div>
@@ -71,7 +76,7 @@ export function MultipleEventResults({ groups }: { groups: readonly EventDateGro
           <span aria-hidden="true" className="absolute start-[-5px] top-1.5 size-3 rounded-full bg-foreground" />
           <h3 className="text-body @[340px]:text-body-lg"><time dateTime={date}>{dateFormat.format(new Date(date))}</time></h3>
           <ul className="mt-3 space-y-4">
-            {events.map((event) => <EventListRow key={event.ticketHref} event={event} />)}
+            {events.map((event) => <EventListRow key={`${event.title}-${event.ticketHref}`} event={event} />)}
           </ul>
         </li>
       ))}

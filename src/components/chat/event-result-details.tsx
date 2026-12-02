@@ -2,14 +2,14 @@
 
 import { Collapsible } from "@base-ui/react/collapsible"
 import { CaretDown } from "@phosphor-icons/react"
+import { EventLineup, type LineupArtist } from "@/components/chat/event-lineup"
 import { EventSources, type EventSource } from "@/components/chat/event-sources"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 
 export type EventDetails = {
   summary?: string
   schedule?: readonly { date?: string; label: string; description: string }[]
-  lineup?: readonly { name: string; portraitSrc?: string }[]
+  lineup?: readonly LineupArtist[]
   entry?: { badge?: string; description: string }
   sources?: readonly EventSource[]
 }
@@ -61,22 +61,7 @@ export function EventResultDetails({ details }: { details: EventDetails }) {
             </div>
           )}
 
-          {!!lineup?.length && (
-            <div>
-              <h4 className="mb-2 text-body-bold @[360px]:text-body-lg-bold">Announced lineup</h4>
-              <ul className="grid grid-cols-3 gap-x-1.5 gap-y-3 @[380px]:grid-cols-6">
-                {lineup.map(({ name, portraitSrc }) => (
-                  <li key={name} className="flex min-w-0 flex-col items-center gap-1 text-center text-xs font-medium @[360px]:text-title-group">
-                    <Avatar className="size-10 @[300px]:size-12" aria-hidden="true">
-                      {portraitSrc && <AvatarImage src={portraitSrc} alt="" />}
-                      <AvatarFallback>{name.slice(0, 1)}</AvatarFallback>
-                    </Avatar>
-                    <span title={name} className="w-full truncate">{name}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          {!!lineup?.length && <EventLineup lineup={lineup} />}
 
           {(entry || !!sources?.length) && (
             <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-border pt-3">
