@@ -176,25 +176,26 @@ export const eventDirections = {
 
 export const eventRideOptions = [
   {
-    id: "google-maps",
-    name: "Google map",
-    actionLabel: "Get direction",
-    href: `https://www.google.com/maps/dir/?api=1&origin=${ikeja.lat},${ikeja.lng}&destination=${orangeIsland.lat},${orangeIsland.lng}&travelmode=driving`,
-    logo: { src: "/providers/google.svg", background: "#ffffff" },
-  },
-  {
     id: "bolt",
     name: "Bolt",
-    actionLabel: "Order ride",
+    description: "Request a ride in the Bolt app",
     href: "https://bolt.eu/en-ng/",
     logo: { src: "/providers/bolt.png", background: "#34d186", white: true },
   },
   {
     id: "indrive",
-    name: "Indrive",
-    actionLabel: "Order ride",
+    name: "inDrive",
+    description: "Name your price in the inDrive app",
     href: "https://indrive.com/en/home",
     logo: { src: "/providers/indrive.svg" },
+  },
+  {
+    id: "google-maps",
+    kind: "directions",
+    name: "Drive yourself",
+    description: `Turn-by-turn in Google Maps · ${eventDirections.minutes} min`,
+    href: `https://www.google.com/maps/dir/?api=1&origin=${ikeja.lat},${ikeja.lng}&destination=${orangeIsland.lat},${orangeIsland.lng}&travelmode=driving`,
+    logo: { src: "/providers/google.svg", background: "#ffffff" },
   },
 ] satisfies readonly RideOption[]
 

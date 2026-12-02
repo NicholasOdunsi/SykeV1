@@ -104,6 +104,20 @@
     box-shadow 150ms ease;
 }
 
+/* Ticket cut: the outline of a ticket. A half-circle bites out of the top and bottom where the stub
+   tears off, `--stub` from the right edge, and out of each side at the middle. Set `--stub` to the
+   stub's width. It's a mask, so shadows and outlines can't follow the edge: put a drop-shadow on the
+   parent, and show state with colour. */
+@utility ticket-cut {
+  --notch: 9px;
+  mask-image:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle var(--notch) at 0 50%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch)),
+    radial-gradient(circle var(--notch) at 100% 50%, #0000 calc(var(--notch) - 0.5px), #000 var(--notch));
+  mask-composite: intersect;
+}
+
 /* Glass: a translucent, blurred material for floating surfaces (composer, bars, sheets).
    It only reads over content, so float it above scrolling content, and never stack one glass
    surface on another. The bright inset line is light catching the edge; the shadow is depth.

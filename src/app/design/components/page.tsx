@@ -3,6 +3,8 @@ import { Plus, Ticket } from "@phosphor-icons/react/ssr"
 import { PosterFallback } from "@/components/chat/poster-fallback"
 import { EventCalendar } from "@/components/chat/event-calendar"
 import { EventDirections } from "@/components/chat/event-directions"
+import { EventComparison } from "@/components/chat/event-comparison"
+import { EventTicketTypes } from "@/components/chat/event-ticket-types"
 import { EventRideOptions } from "@/components/chat/event-ride-options"
 import { EventLineup } from "@/components/chat/event-lineup"
 import { EventMap } from "@/components/chat/event-map"
@@ -16,13 +18,15 @@ import { PageHeader } from "@/components/design/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { davidoExample } from "@/lib/mocks/artists"
+import { eventComparisonExample } from "@/lib/mocks/comparison"
+import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
 import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions, sykeReplyExample } from "@/lib/mocks/events"
 
 export const metadata: Metadata = { title: "Components" }
 
-function Block({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+function Block({ id, title, note, children }: { id?: string; title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="py-6 first:pt-0 sm:py-8">
+    <section id={id} className="py-6 first:pt-0 sm:py-8">
       <h2 className="text-title-body sm:text-title-subsection">{title}</h2>
       {note && <p className="mt-1 text-body text-g200">{note}</p>}
       <div className="mt-4 flex flex-wrap items-center gap-3 rounded-3xl border border-g30 bg-g10 p-4 sm:mt-5 sm:p-6">{children}</div>
@@ -116,6 +120,19 @@ export default function ComponentsPage() {
           ))}
         </Block>
 
+        <Block id="comparison" title="Event comparison" note="Two events side by side, with icons for labels. The pickers choose any two of the four; missing facts say so.">
+          <EventComparison {...eventComparisonExample} />
+        </Block>
+
+        <Block title="Event ticket types" note="Each type drawn as a ticket. Stubs size to the widest price, so none is clipped; long lists fold.">
+          <div className="grid w-full items-start gap-6 lg:grid-cols-2">
+            <EventTicketTypes {...ticketTypesExample} />
+            <EventTicketTypes {...ticketTypesLong} />
+            <EventTicketTypes {...ticketTypesPending} />
+            <EventTicketTypes {...ticketTypesSingle} />
+          </div>
+        </Block>
+
         <Block title="Event calendar" note="Posters stacked on each day, with a pill for how many events are on.">
           <EventCalendar month="2026-12" events={eventCalendarEvents} />
         </Block>
@@ -127,7 +144,7 @@ export default function ComponentsPage() {
         <Block title="Event directions" note="The route and trip time, then ways to get there.">
           <div className="w-full max-w-chat-result space-y-3">
             <EventDirections directions={eventDirections} />
-            <EventRideOptions options={eventRideOptions} />
+            <EventRideOptions options={eventRideOptions} summary={`${eventDirections.minutes} min by car`} />
           </div>
         </Block>
 
