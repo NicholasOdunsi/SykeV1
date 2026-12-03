@@ -1,6 +1,6 @@
 import { davidoExample } from "@/lib/mocks/artists"
 import { eventComparisonExample } from "@/lib/mocks/comparison"
-import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions, sykeReplyExample } from "@/lib/mocks/events"
+import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventLineupExample, eventMapPins, eventRideOptions, eventSourcesExample, sykeReplyExample } from "@/lib/mocks/events"
 import { weekendPlanExample } from "@/lib/mocks/plans"
 import { PLANS_ENABLED } from "@/lib/plans-feature"
 import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
@@ -60,6 +60,18 @@ export const scenarios: readonly Scenario[] = [
       text("Four events clash on Sunday 20 Dec. Here are two side by side. Use the pickers to swap in another."),
       { type: "comparison", ...eventComparisonExample },
     ],
+  }),
+  scenario({
+    id: "sources",
+    match: /\b(sources?|citations?|verify|references?|fact[- ]check)\b|\bofficial\s+(links?|sites?|websites?|pages?)\b|\bwhere (?:did|do) you (?:get|find)\b/i,
+    statuses: ["Finding the original sources…"],
+    parts: [{ type: "sources", ...eventSourcesExample }],
+  }),
+  scenario({
+    id: "lineup",
+    match: /\bline[- ]?ups?\b|\bwho\b[^.!?]*\b(perform(?:s|ing)?|play(?:s|ing)?|headlin(?:es|ers?|ing)|on the bill)\b|\bheadliners?\b/i,
+    statuses: ["Checking the announced lineup…"],
+    parts: [{ type: "lineup", ...eventLineupExample }],
   }),
   scenario({
     id: "tickets-asake",

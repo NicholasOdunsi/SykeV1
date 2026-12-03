@@ -22,14 +22,32 @@ export const EventSourceSchema = z.object({
   label: z.string(),
   href: z.string(),
   iconSrc: z.string().optional(),
+  description: z.string().optional(),
 })
 export type EventSource = z.infer<typeof EventSourceSchema>
+
+const EventSourceLinkSchema = EventSourceSchema.extend({
+  href: z.url({ protocol: /^https?$/ }),
+})
 
 export const LineupArtistSchema = z.object({
   name: z.string(),
   portraitSrc: z.string().optional(),
 })
 export type LineupArtist = z.infer<typeof LineupArtistSchema>
+
+export const EventLineupResultSchema = z.object({
+  eventTitle: z.string(),
+  artists: z.array(LineupArtistSchema),
+})
+export type EventLineupResultData = z.infer<typeof EventLineupResultSchema>
+
+export const EventSourcesResultSchema = z.object({
+  eventTitle: z.string(),
+  summary: z.string().optional(),
+  sources: z.array(EventSourceLinkSchema),
+})
+export type EventSourcesResultData = z.infer<typeof EventSourcesResultSchema>
 
 /* --- One event, in full ---------------------------------------------------------------------- */
 
@@ -233,6 +251,8 @@ export type PlanDiscovery = z.infer<typeof PlanDiscoverySchema>
 export const ChatPartSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), text: z.string() }),
   z.object({ type: z.literal("event"), event: EventResultSchema }),
+  z.object({ type: z.literal("lineup"), ...EventLineupResultSchema.shape }),
+  z.object({ type: z.literal("sources"), ...EventSourcesResultSchema.shape }),
   z.object({ type: z.literal("event-list"), groups: z.array(EventDateGroupSchema) }),
   z.object({ type: z.literal("plan"), plan: PlanSummarySchema }),
   z.object({ type: z.literal("calendar"), month: z.string().regex(/^\d{4}-\d{2}$/, "Expected YYYY-MM"), events: z.array(CalendarEventSchema) }),

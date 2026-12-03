@@ -6,7 +6,8 @@ import { EventDirections } from "@/components/maps/event-directions"
 import { EventComparison } from "@/components/events/event-comparison"
 import { EventTicketTypes } from "@/components/events/event-ticket-types"
 import { EventRideOptions } from "@/components/events/event-ride-options"
-import { EventLineup } from "@/components/events/event-lineup"
+import { EventLineupResult } from "@/components/events/event-lineup-result"
+import { EventSourcesResult } from "@/components/events/event-sources-result"
 import { EventMap } from "@/components/maps/event-map"
 import { ArtistSearchResult } from "@/components/events/artist-search-result"
 import { MultipleEventResults } from "@/components/events/multiple-event-results"
@@ -23,7 +24,7 @@ import { eventComparisonExample } from "@/lib/mocks/comparison"
 import { planExamples, weekendPlanExample } from "@/lib/mocks/plans"
 import { PLANS_ENABLED } from "@/lib/plans-feature"
 import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
-import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions, sykeReplyExample } from "@/lib/mocks/events"
+import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventLineupExample, eventMapPins, eventRideOptions, eventSourcesExample, sykeReplyExample } from "@/lib/mocks/events"
 
 export const metadata: Metadata = { title: "Components" }
 
@@ -117,10 +118,12 @@ export default function ComponentsPage() {
           <PlanCard plan={weekendPlanExample} />
         </Block>}
 
-        <Block title="Event lineup" note="Announced artists, on its own or inside the event details.">
-          <div className="w-full max-w-chat-result">
-            <EventLineup lineup={eventExample.details.lineup} />
-          </div>
+        <Block id="event-lineup" title="Event lineup">
+          <EventLineupResult result={eventLineupExample} />
+        </Block>
+
+        <Block id="event-sources" title="Event sources">
+          <EventSourcesResult result={eventSourcesExample} />
         </Block>
 
         <Block title="Poster fallback" note="Stands in when an event has no poster. The colour is picked from the title, so each event keeps its own.">

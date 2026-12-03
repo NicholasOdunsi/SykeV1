@@ -4,6 +4,8 @@ import { EventCalendar } from "@/components/events/event-calendar"
 import { EventComparison } from "@/components/events/event-comparison"
 import { EventRideOptions } from "@/components/events/event-ride-options"
 import { EventTicketTypes } from "@/components/events/event-ticket-types"
+import { EventLineupResult } from "@/components/events/event-lineup-result"
+import { EventSourcesResult } from "@/components/events/event-sources-result"
 import { MultipleEventResults } from "@/components/events/multiple-event-results"
 import { PlanCard } from "@/components/events/plan-card"
 import { SingleEventResult } from "@/components/events/single-event-result"
@@ -21,6 +23,10 @@ function Part({ part, onSavePlan, savedPlanIds }: { part: ChatPart } & PlanActio
       return <SykeReply text={part.text} />
     case "event":
       return <SingleEventResult event={part.event} />
+    case "lineup":
+      return <EventLineupResult result={part} />
+    case "sources":
+      return <EventSourcesResult result={part} />
     case "event-list":
       return <MultipleEventResults groups={part.groups} />
     case "plan": {

@@ -1,9 +1,11 @@
-import type { CalendarEvent, EventDateGroup, EventDirectionsData, EventMapPin, EventResult, RideOption } from "@/lib/schemas"
+import type { CalendarEvent, EventDateGroup, EventDirectionsData, EventLineupResultData, EventMapPin, EventResult, EventSourcesResultData, RideOption } from "@/lib/schemas"
 
 export const sykeReplyExample = "Here is the event i think you will enjoy the most"
 
 const portraitDirectory = "/events/dance-eko-2026"
 const danceEkoIcon = `${portraitDirectory}/site-icon.png`
+const danceEkoFaqs = { label: "Festival FAQs", href: "https://danceeko.com/faq", iconSrc: danceEkoIcon, description: "Entry rules and festival information" }
+const danceEkoLineup = { label: "Official lineup", href: "https://danceeko.com/#lineup", iconSrc: danceEkoIcon, description: "Announced artists" }
 
 export const eventExample = {
   title: "Dance Èkó 2026",
@@ -30,11 +32,22 @@ export const eventExample = {
     ],
     entry: { badge: "18+", description: "Valid government ID required" },
     sources: [
-      { label: "Festival FAQs", href: "https://danceeko.com/faq", iconSrc: danceEkoIcon },
-      { label: "Official lineup", href: "https://danceeko.com/#lineup", iconSrc: danceEkoIcon },
+      danceEkoFaqs,
+      danceEkoLineup,
     ],
   },
 } satisfies EventResult
+
+export const eventLineupExample = {
+  eventTitle: eventExample.title,
+  artists: eventExample.details.lineup,
+} satisfies EventLineupResultData
+
+export const eventSourcesExample = {
+  eventTitle: eventExample.title,
+  summary: "Go directly to the festival’s lineup and FAQs.",
+  sources: [danceEkoLineup, danceEkoFaqs],
+} satisfies EventSourcesResultData
 
 export const eventGroups = [
   {

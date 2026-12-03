@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { davidoExample } from "@/lib/mocks/artists"
 import { eventComparisonExample } from "@/lib/mocks/comparison"
-import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions } from "@/lib/mocks/events"
+import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventLineupExample, eventMapPins, eventRideOptions, eventSourcesExample } from "@/lib/mocks/events"
 import { discoverPlanExamples, planExamples, weekendPlanExample } from "@/lib/mocks/plans"
 import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
 import {
@@ -10,8 +10,10 @@ import {
   EventComparisonSchema,
   EventDateGroupSchema,
   EventDirectionsSchema,
+  EventLineupResultSchema,
   EventMapPinSchema,
   EventResultSchema,
+  EventSourcesResultSchema,
   EventTicketsSchema,
   PlanSummarySchema,
   PlanDiscoverySchema,
@@ -23,6 +25,8 @@ import {
 describe("schemas accept the mock data", () => {
   it.each([
     ["event", EventResultSchema, eventExample],
+    ["lineup reply", EventLineupResultSchema, eventLineupExample],
+    ["sources reply", EventSourcesResultSchema, eventSourcesExample],
     ["artist", ArtistResultSchema, davidoExample],
     ["comparison", EventComparisonSchema, eventComparisonExample],
     ["directions", EventDirectionsSchema, eventDirections],
@@ -47,6 +51,11 @@ describe("schemas accept the mock data", () => {
 })
 
 describe("schemas reject bad data", () => {
+  it("requires web URLs in standalone sources", () => {
+    const sources = [{ ...eventSourcesExample.sources[0], href: "file:///tmp/source.html" }]
+    expect(EventSourcesResultSchema.safeParse({ ...eventSourcesExample, sources }).success).toBe(false)
+  })
+
   it("needs ISO days for dates", () => {
     expect(CalendarEventSchema.safeParse({ ...eventCalendarEvents[0], date: "19 Dec" }).success).toBe(false)
   })
