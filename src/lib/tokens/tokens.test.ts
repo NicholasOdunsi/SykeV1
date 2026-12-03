@@ -34,8 +34,8 @@ describe("type scale", () => {
 })
 
 describe("radius", () => {
-  it("is 12px, and every step resolves to it", () => {
-    expect(css).toContain("--radius: 12px;")
+  it("is 4px, and every step resolves to it", () => {
+    expect(css).toContain("--radius: 4px;")
     const steps = [...css.matchAll(/--radius-(sm|md|lg|xl|2xl|3xl|4xl): ([^;]+);/g)]
     expect(steps).toHaveLength(7)
     for (const [, , value] of steps) expect(value).toBe("var(--radius)")

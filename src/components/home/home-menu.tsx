@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
-const menuButton = <Button type="button" variant="ghost" size="icon-lg" aria-label="Menu" className="size-12 rounded-full bg-background shadow-sm hover:bg-background" />
+const menuButton = <Button type="button" variant="ghost" size="icon-lg" aria-label="Menu" className="size-12 rounded-lg bg-background shadow-sm hover:bg-background" />
 
 /** Opens the same compact chat dropdown on phones and desktops. */
 export function HomeMenu({

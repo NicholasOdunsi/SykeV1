@@ -17,7 +17,7 @@ export function EventSourceLinks({ sources }: { sources: readonly EventSource[] 
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border bg-background px-2 py-1 text-xs text-foreground outline-none transition-surface hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-1 text-xs text-foreground outline-none transition-surface hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/50"
           >
             <Avatar className="size-4" aria-hidden="true">
               {iconSrc && <AvatarImage src={iconSrc} alt="" />}

@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import Image from "next/image"
 import { ArrowUpIcon, StopIcon } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
@@ -9,12 +8,12 @@ import { cn } from "@/lib/utils"
 import { useTypewriterPlaceholder } from "./use-typewriter-placeholder"
 
 /**
- * Chat composer. A single glass field docked at the bottom of the screen, with the send button
+ * Chat composer. A single flat white card docked at the bottom of the screen, with the send button
  * inside it at the right.
  *
- * Shape: the field starts 64px tall with the standard 12px corners (not a pill) and grows with the text. The 40px
- * send button is inset 12px from the field edges with the same corners, and it uses translucent
- * gray when disabled.
+ * Shape: the field starts 42px tall on a phone and 56px from `sm` up, with the standard 4px corners (not a pill),
+ * and grows with the text. A soft shadow lifts it off a light page. The send button is 32px (40px from `sm`), inset 5px (8px from `sm`) from the field edges with the same
+ * corners, and it uses translucent gray when disabled.
  * Type: 16px (text-body-lg), which is also the size iOS needs to not zoom the page on focus.
  * Keys: Enter sends, Shift+Enter adds a line. Enter while an IME is composing never sends.
  * Busy: the send button becomes Stop. Enter does not send while busy.
@@ -47,8 +46,6 @@ export type ComposerProps = {
   placeholder?: string
   /** Sits to the left of the field, outside it: the compass button on the home screen. */
   leading?: React.ReactNode
-  /** Shows Syke's face inside the field, beside the prompt. */
-  showAvatar?: boolean
   className?: string
 }
 
@@ -63,7 +60,6 @@ export function Composer({
   placeholders = DEFAULT_PLACEHOLDERS,
   placeholder,
   leading,
-  showAvatar = false,
   className,
 }: ComposerProps) {
   const [value, setValue] = React.useState("")
@@ -113,23 +109,7 @@ export function Composer({
       className={cn("flex items-end gap-2 px-2 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-3", className)}
     >
       {leading}
-      <div className="group/composer glass flex min-h-16 min-w-0 flex-1 items-end gap-1 rounded-lg p-[3px]">
-        {showAvatar && (
-          <span
-            data-slot="composer-avatar"
-            aria-hidden="true"
-            className="relative mb-3 ms-2.25 size-8.5 shrink-0 overflow-hidden rounded-full bg-muted group-focus-within/composer:bg-accent"
-          >
-            <Image
-              src="/syke-bot.svg"
-              alt=""
-              width={50}
-              height={66}
-              unoptimized
-              className="absolute start-1/2 top-1 h-auto w-8 max-w-none -translate-x-1/2"
-            />
-          </span>
-        )}
+      <div className="group/composer flex min-h-[42px] min-w-0 flex-1 items-end gap-1 rounded-lg bg-card shadow-sm sm:min-h-14">
         <textarea
           ref={fieldRef}
           value={value}
@@ -146,8 +126,7 @@ export function Composer({
           autoComplete="off"
           autoCapitalize="sentences"
           className={cn(
-            "max-h-[120px] min-h-14 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-4 pr-2 text-body-lg text-foreground outline-none [scrollbar-width:none] placeholder:text-g200 disabled:cursor-not-allowed [&::-webkit-scrollbar]:hidden",
-            showAvatar ? "pl-1.5" : "pl-3 sm:pl-4",
+            "max-h-[120px] min-h-[42px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-[9px] pr-2 pl-3 text-body-lg text-foreground outline-none [scrollbar-width:none] placeholder:text-g200 disabled:cursor-not-allowed sm:min-h-14 sm:py-4 sm:pl-4 [&::-webkit-scrollbar]:hidden",
           )}
         />
         <Button
@@ -155,7 +134,7 @@ export function Composer({
           size="icon"
           aria-label={busy ? "Stop" : "Send"}
           disabled={sendDisabled}
-          className="mr-2 mb-2 shrink-0 rounded-lg focus-visible:ring-1 focus-visible:ring-ring disabled:bg-foreground/15 disabled:text-foreground/40 disabled:opacity-100"
+          className="mr-[5px] mb-[5px] size-8 shrink-0 rounded-lg sm:mr-2 sm:mb-2 sm:size-10 focus-visible:ring-1 focus-visible:ring-ring disabled:bg-foreground/15 disabled:text-foreground/40 disabled:opacity-100"
         >
           {busy ? <StopIcon weight="fill" /> : <ArrowUpIcon />}
         </Button>

@@ -60,7 +60,7 @@ function PlanPosters({ events, eventCount }: { events: readonly CalendarEvent[];
         />
       ))}
       {preview.length > 0 && remaining > 0 && (
-        <span className="absolute end-[2%] top-1/2 z-20 grid min-h-6 min-w-6 -translate-y-1/2 place-items-center rounded-full bg-foreground px-1.5 text-xs font-medium text-background">
+        <span className="absolute end-[2%] top-1/2 z-20 grid min-h-6 min-w-6 -translate-y-1/2 place-items-center rounded-lg bg-foreground px-1.5 text-xs font-medium text-background">
           +{remaining}
         </span>
       )}

@@ -229,7 +229,7 @@ function DayCell({
       </button>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -end-1 -top-1.5 z-10 flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-bold text-background ring-2 ring-muted"
+        className="pointer-events-none absolute -end-1 -top-1.5 z-10 flex h-5 min-w-5 items-center justify-center rounded-lg bg-foreground px-1 text-xs font-bold text-background ring-2 ring-muted"
       >
         {events.length}
       </span>

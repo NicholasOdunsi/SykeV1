@@ -111,8 +111,8 @@ If you copy the same JSX into a second place, stop and extract a shared componen
 - **Light and dark**: the site follows the device by default; the Light / System / Dark choice is a small
   control at the bottom-left from the `lg` width up, and inside the menu sheet on a phone. Use semantic colours (`bg-background`, `text-foreground`, `bg-muted`) so a
   component works in both; a fixed grey (`g500`) or a hard-coded `bg-white` breaks in dark. Check both.
-- **Radius is 12px everywhere**: `rounded-lg` and every other step resolve to it. Only fully round
-  shapes (avatars, chips, switches, dots) are round.
+- **Radius is 4px everywhere**: `rounded-lg` and every other step resolve to it, pills and chips
+  included. Only avatars, the AI bubble, switches and dots are fully round (`rounded-full`).
 - **Result cards**: root element gets `data-slot="kebab-name"`, `w-full max-w-chat-result`,
   `rounded-lg bg-muted p-3` and `@container`. Size inner parts with container queries
   (`@[340px]:size-16`), not screen breakpoints, because a card's width depends on the chat column.

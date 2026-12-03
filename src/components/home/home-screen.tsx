@@ -146,7 +146,7 @@ export function HomeScreen({ engine = mockEngine, plans = planExamples }: { engi
             <div aria-hidden="true" className="pointer-events-none! flex-1" />
           )}
 
-          <Composer className="relative z-60" onSend={sendFromComposer} busy={busy} onStop={stop} placeholder="Ask Syke about events" showAvatar />
+          <Composer className="relative z-60" onSend={sendFromComposer} busy={busy} onStop={stop} placeholder="Ask Syke about events" />
 
           {empty && (
             <section aria-label="Suggestions" className="mb-auto w-full shrink-0 px-2 pt-2 pb-6 sm:px-3 md:pt-3">

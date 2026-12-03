@@ -26,7 +26,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   const current = inBrowser ? (theme ?? "system") : undefined
 
   return (
-    <div role="radiogroup" aria-label="Theme" data-slot="theme-toggle" className={cn("flex items-center gap-0.5 rounded-full bg-background p-1 ring-1 ring-border", className)}>
+    <div role="radiogroup" aria-label="Theme" data-slot="theme-toggle" className={cn("flex items-center gap-0.5 rounded-lg bg-background p-1 ring-1 ring-border", className)}>
       {options.map(({ value, label, Icon }) => (
         <button
           key={value}
@@ -37,7 +37,7 @@ export function ThemeToggle({ className }: { className?: string }) {
           title={label}
           onClick={() => setTheme(value)}
           className={cn(
-            "grid size-8 cursor-pointer place-items-center rounded-full text-muted-foreground transition-press outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.94] motion-reduce:active:scale-100",
+            "grid size-8 cursor-pointer place-items-center rounded-lg text-muted-foreground transition-press outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.94] motion-reduce:active:scale-100",
             current === value && "bg-muted text-foreground",
           )}
         >

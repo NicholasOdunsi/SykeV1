@@ -7,7 +7,7 @@ import Image from "next/image"
  */
 export function SykeLockup() {
   return (
-    <div data-slot="syke-lockup" className="flex h-10 items-stretch gap-2 overflow-hidden rounded-full bg-background ps-3.5 pe-4 shadow-sm">
+    <div data-slot="syke-lockup" className="flex h-10 items-stretch gap-2 overflow-hidden rounded-lg bg-background ps-3.5 pe-4 shadow-sm">
       <Image src="/syke-bot.svg" alt="" width={30} height={40} unoptimized priority aria-hidden="true" className="mt-auto -mb-2.5 h-auto w-7.5 shrink-0 self-end" />
       <span className="self-center text-title-body">Syke</span>
     </div>
