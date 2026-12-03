@@ -1,21 +1,24 @@
 "use client"
 
 import * as React from "react"
+import Image from "next/image"
 import { ArrowUpIcon, StopIcon } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
+import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import { cn } from "@/lib/utils"
-import { usePrefersReducedMotion, useTypewriterPlaceholder } from "./use-typewriter-placeholder"
+import { useTypewriterPlaceholder } from "./use-typewriter-placeholder"
 
 /**
  * Chat composer. A single glass field docked at the bottom of the screen, with the send button
  * inside it at the right.
  *
- * Shape: the field starts as a 56px-tall pill with 28px corners and grows with the text. The
- * 40px round send button is inset 8px from the field edges and uses translucent gray when disabled.
+ * Shape: the field starts 64px tall with the standard 12px corners (not a pill) and grows with the text. The 40px
+ * send button is inset 12px from the field edges with the same corners, and it uses translucent
+ * gray when disabled.
  * Type: 16px (text-body-lg), which is also the size iOS needs to not zoom the page on focus.
  * Keys: Enter sends, Shift+Enter adds a line. Enter while an IME is composing never sends.
  * Busy: the send button becomes Stop. Enter does not send while busy.
- * Motion (animate skill): the send button press, the field's border-color on focus, and the
+ * Motion (animate skill): the send button press and the
  * placeholder typewriter. The typewriter shows what people can ask, so it plays only while the field
  * is empty and not focused, stops the moment someone taps or types, and is static under reduced
  * motion. Pass `placeholder` for a fixed line with no animation.
@@ -42,6 +45,10 @@ export type ComposerProps = {
   placeholders?: readonly string[]
   /** A fixed placeholder. Wins over `placeholders` and does not animate. */
   placeholder?: string
+  /** Sits to the left of the field, outside it: the compass button on the home screen. */
+  leading?: React.ReactNode
+  /** Shows Syke's face inside the field, beside the prompt. */
+  showAvatar?: boolean
   className?: string
 }
 
@@ -55,6 +62,8 @@ export function Composer({
   disabled = false,
   placeholders = DEFAULT_PLACEHOLDERS,
   placeholder,
+  leading,
+  showAvatar = false,
   className,
 }: ComposerProps) {
   const [value, setValue] = React.useState("")
@@ -101,9 +110,26 @@ export function Composer({
         e.preventDefault()
         submit()
       }}
-      className={cn("px-2 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-3", className)}
+      className={cn("flex items-end gap-2 px-2 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-3", className)}
     >
-      <div className="glass transition-surface flex min-h-14 items-end gap-1 rounded-[28px] p-[3px] has-[textarea:focus]:border-foreground/50">
+      {leading}
+      <div className="group/composer glass flex min-h-16 min-w-0 flex-1 items-end gap-1 rounded-lg p-[3px]">
+        {showAvatar && (
+          <span
+            data-slot="composer-avatar"
+            aria-hidden="true"
+            className="relative mb-3 ms-2.25 size-8.5 shrink-0 overflow-hidden rounded-full bg-muted group-focus-within/composer:bg-accent"
+          >
+            <Image
+              src="/syke-bot.svg"
+              alt=""
+              width={50}
+              height={66}
+              unoptimized
+              className="absolute start-1/2 top-1 h-auto w-8 max-w-none -translate-x-1/2"
+            />
+          </span>
+        )}
         <textarea
           ref={fieldRef}
           value={value}
@@ -119,14 +145,17 @@ export function Composer({
           enterKeyHint="send"
           autoComplete="off"
           autoCapitalize="sentences"
-          className="max-h-[120px] min-h-12 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-3 pr-2 pl-3 text-body-lg text-foreground outline-none [scrollbar-width:none] placeholder:text-g200 disabled:cursor-not-allowed sm:pl-4 [&::-webkit-scrollbar]:hidden"
+          className={cn(
+            "max-h-[120px] min-h-14 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-4 pr-2 text-body-lg text-foreground outline-none [scrollbar-width:none] placeholder:text-g200 disabled:cursor-not-allowed [&::-webkit-scrollbar]:hidden",
+            showAvatar ? "pl-1.5" : "pl-3 sm:pl-4",
+          )}
         />
         <Button
           type="submit"
           size="icon"
           aria-label={busy ? "Stop" : "Send"}
           disabled={sendDisabled}
-          className="mr-1 mb-1 shrink-0 rounded-full focus-visible:ring-1 focus-visible:ring-ring disabled:bg-foreground/15 disabled:text-foreground/40 disabled:opacity-100"
+          className="mr-2 mb-2 shrink-0 rounded-lg focus-visible:ring-1 focus-visible:ring-ring disabled:bg-foreground/15 disabled:text-foreground/40 disabled:opacity-100"
         >
           {busy ? <StopIcon weight="fill" /> : <ArrowUpIcon />}
         </Button>

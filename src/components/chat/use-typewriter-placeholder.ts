@@ -12,24 +12,6 @@ export const ERASE_MS = 22
 export const HOLD_MS = 1800
 export const GAP_MS = 350
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
-
-function subscribeReducedMotion(onChange: () => void) {
-  if (typeof window === "undefined" || !window.matchMedia) return () => {}
-  const query = window.matchMedia(REDUCED_MOTION)
-  query.addEventListener("change", onChange)
-  return () => query.removeEventListener("change", onChange)
-}
-
-/** True when the user asked the system for less motion. Always false on the server. */
-export function usePrefersReducedMotion(): boolean {
-  return React.useSyncExternalStore(
-    subscribeReducedMotion,
-    () => typeof window !== "undefined" && !!window.matchMedia && window.matchMedia(REDUCED_MOTION).matches,
-    () => false,
-  )
-}
-
 type Phase = "type" | "hold" | "erase"
 type State = { i: number; n: number; phase: Phase }
 

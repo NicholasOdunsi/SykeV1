@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.08" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    svg { color: #3c3c3c; }
+    .accent { stroke: #e6531a; }
+
+    @media (prefers-color-scheme: dark) {
+      svg { color: #e0e0e0; }
+      .accent { stroke: #ff8456; }
+    }
+  </style>
+  <path d="M5.8 14 3 9.15a1.25 1.25 0 0 1 .46-1.7l9.2-5.3a1.25 1.25 0 0 1 1.7.45l1.15 2M6.15 17.15l.53-2.32a1.55 1.55 0 0 0 .7-3.02l.53-2.32a1.4 1.4 0 0 1 1.68-1.05l10.71 2.47a1.4 1.4 0 0 1 1.05 1.68l-.53 2.32a1.55 1.55 0 0 0-.7 3.02l-.53 2.32a1.4 1.4 0 0 1-1.68 1.05L7.2 18.83a1.4 1.4 0 0 1-1.05-1.68Z"/>
+  <path class="accent" d="m13.4 16.6 2.7-2.7m-2.7 0 2.7 2.7"/>
+</svg>

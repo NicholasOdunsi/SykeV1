@@ -1,0 +1,61 @@
+import { describe, expect, it } from "vitest"
+import { davidoExample } from "@/lib/mocks/artists"
+import { eventComparisonExample } from "@/lib/mocks/comparison"
+import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions } from "@/lib/mocks/events"
+import { discoverPlanExamples, planExamples, weekendPlanExample } from "@/lib/mocks/plans"
+import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
+import {
+  ArtistResultSchema,
+  CalendarEventSchema,
+  EventComparisonSchema,
+  EventDateGroupSchema,
+  EventDirectionsSchema,
+  EventMapPinSchema,
+  EventResultSchema,
+  EventTicketsSchema,
+  PlanSummarySchema,
+  PlanDiscoverySchema,
+  RideOptionSchema,
+} from "./schemas"
+
+// The mocks are what the design system renders, so they are the best check that the schemas
+// describe what the components really take.
+describe("schemas accept the mock data", () => {
+  it.each([
+    ["event", EventResultSchema, eventExample],
+    ["artist", ArtistResultSchema, davidoExample],
+    ["comparison", EventComparisonSchema, eventComparisonExample],
+    ["directions", EventDirectionsSchema, eventDirections],
+    ["tickets", EventTicketsSchema, ticketTypesExample],
+    ["tickets (long)", EventTicketsSchema, ticketTypesLong],
+    ["tickets (pending)", EventTicketsSchema, ticketTypesPending],
+    ["tickets (single)", EventTicketsSchema, ticketTypesSingle],
+  ] as const)("%s", (_, schema, data) => {
+    expect(schema.safeParse(data).error).toBeUndefined()
+  })
+
+  it.each([
+    ["date groups", EventDateGroupSchema, eventGroups],
+    ["calendar events", CalendarEventSchema, eventCalendarEvents],
+    ["map pins", EventMapPinSchema, eventMapPins],
+    ["ride options", RideOptionSchema, eventRideOptions],
+    ["plans", PlanSummarySchema, [...planExamples, weekendPlanExample]],
+    ["discover plans", PlanDiscoverySchema, discoverPlanExamples],
+  ] as const)("%s", (_, schema, list) => {
+    for (const item of list) expect(schema.safeParse(item).error).toBeUndefined()
+  })
+})
+
+describe("schemas reject bad data", () => {
+  it("needs ISO days for dates", () => {
+    expect(CalendarEventSchema.safeParse({ ...eventCalendarEvents[0], date: "19 Dec" }).success).toBe(false)
+  })
+
+  it("needs at least two events to compare", () => {
+    expect(EventComparisonSchema.safeParse({ events: eventComparisonExample.events.slice(0, 1) }).success).toBe(false)
+  })
+
+  it("keeps coordinates on the globe", () => {
+    expect(EventMapPinSchema.safeParse({ ...eventMapPins[0], lat: 200 }).success).toBe(false)
+  })
+})

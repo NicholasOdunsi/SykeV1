@@ -38,6 +38,11 @@ function bezier(css: string) {
   }
 }
 
+/** Exposes a CSS easing token to tools that accept an easing callback. */
+export function cssEaseFunction(token: EaseToken = "--ease-out") {
+  return bezier(cssEase(token))
+}
+
 /**
  * Scrolls the window to `top` on the same curve and clock as an animation running beside it, so the
  * two stay in step. Any wheel, touch or key press by the person hands scrolling straight back to them.
