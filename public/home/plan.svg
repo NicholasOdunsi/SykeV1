@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.08" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    svg { color: #3c3c3c; }
+    .accent { stroke: #e6531a; }
+
+    @media (prefers-color-scheme: dark) {
+      svg { color: #e0e0e0; }
+      .accent { stroke: #ff8456; }
+    }
+  </style>
+  <g transform="rotate(-9 11 13)">
+    <rect x="4" y="5.2" width="14" height="14.5" rx="2"/>
+    <path d="M4 9.7h14M7.6 3.2v4m6.9-4v4m-6.6 6h2.3m-2.3 3.2h2.3"/>
+  </g>
+  <path class="accent" d="m12.4 15.5 1.7 1.7 3.2-3.6"/>
+</svg>

@@ -1,16 +1,17 @@
 import type { Metadata } from "next"
 import { Plus, Ticket } from "@phosphor-icons/react/ssr"
-import { PosterFallback } from "@/components/chat/poster-fallback"
-import { EventCalendar } from "@/components/chat/event-calendar"
-import { EventDirections } from "@/components/chat/event-directions"
-import { EventComparison } from "@/components/chat/event-comparison"
-import { EventTicketTypes } from "@/components/chat/event-ticket-types"
-import { EventRideOptions } from "@/components/chat/event-ride-options"
-import { EventLineup } from "@/components/chat/event-lineup"
-import { EventMap } from "@/components/chat/event-map"
-import { ArtistSearchResult } from "@/components/chat/artist-search-result"
-import { MultipleEventResults } from "@/components/chat/multiple-event-results"
-import { SingleEventResult } from "@/components/chat/single-event-result"
+import { PosterFallback } from "@/components/events/poster-fallback"
+import { EventCalendar } from "@/components/events/event-calendar"
+import { EventDirections } from "@/components/maps/event-directions"
+import { EventComparison } from "@/components/events/event-comparison"
+import { EventTicketTypes } from "@/components/events/event-ticket-types"
+import { EventRideOptions } from "@/components/events/event-ride-options"
+import { EventLineup } from "@/components/events/event-lineup"
+import { EventMap } from "@/components/maps/event-map"
+import { ArtistSearchResult } from "@/components/events/artist-search-result"
+import { MultipleEventResults } from "@/components/events/multiple-event-results"
+import { PlanCard } from "@/components/events/plan-card"
+import { SingleEventResult } from "@/components/events/single-event-result"
 import { SykeReply } from "@/components/chat/syke-reply"
 import { UserMessage } from "@/components/chat/user-message"
 import { ComposerDemo } from "@/components/design/composer-demo"
@@ -19,6 +20,8 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { davidoExample } from "@/lib/mocks/artists"
 import { eventComparisonExample } from "@/lib/mocks/comparison"
+import { planExamples, weekendPlanExample } from "@/lib/mocks/plans"
+import { PLANS_ENABLED } from "@/lib/plans-feature"
 import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
 import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions, sykeReplyExample } from "@/lib/mocks/events"
 
@@ -84,8 +87,9 @@ export default function ComponentsPage() {
         </Block>
 
         <Block
-          title="Composer"
-          note="Enter sends, Shift+Enter adds a line, and the send button becomes Stop while the assistant is answering."
+          id="thinking"
+          title="Composer and Syke thinking"
+          note="Send a message to preview thinking, web search and checking ticket details. Use Stop to end the preview."
         >
           <ComposerDemo replyExample={sykeReplyExample} eventExample={eventExample} />
         </Block>
@@ -100,13 +104,18 @@ export default function ComponentsPage() {
           <SykeReply text={sykeReplyExample} />
         </Block>
 
-        <Block title="Single event result">
+        <Block id="single-event" title="Single event result">
           <SingleEventResult event={eventExample} />
         </Block>
 
         <Block title="Multiple event results">
           <MultipleEventResults groups={eventGroups} />
         </Block>
+
+        {PLANS_ENABLED && <Block id="plan-card" title="Plan card">
+          <PlanCard plan={planExamples[0]} />
+          <PlanCard plan={weekendPlanExample} />
+        </Block>}
 
         <Block title="Event lineup" note="Announced artists, on its own or inside the event details.">
           <div className="w-full max-w-chat-result">
@@ -120,8 +129,8 @@ export default function ComponentsPage() {
           ))}
         </Block>
 
-        <Block id="comparison" title="Event comparison" note="Two events side by side, with icons for labels. The pickers choose any two of the four; missing facts say so.">
-          <EventComparison {...eventComparisonExample} />
+        <Block id="comparison" title="Event comparison" note="Choose an event in either column to compare its poster, price, venue, date and ticket link.">
+          <EventComparison comparison={eventComparisonExample} />
         </Block>
 
         <Block title="Event ticket types" note="Each type drawn as a ticket. Stubs size to the widest price, so none is clipped; long lists fold.">

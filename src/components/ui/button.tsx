@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
  * Syke button.
  * Sizes: lg 48px (primary actions), default 40px, sm 32px (inside cards and rows).
  * Type: lg uses text-body-lg-bold (16/24, 600). default and sm use text-body-bold (14/22, 600).
- * Corners: 4px, from the radius token.
+ * Corners: 12px, from the radius token.
  * Motion (animate skill): press scales to 0.97 over 160ms with the strong ease-out, colors change
  * over 150ms. Hover styles only apply on hover-capable devices (Tailwind's hover: variant).
  * With reduced motion the scale is dropped and the color changes stay.

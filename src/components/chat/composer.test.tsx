@@ -89,12 +89,12 @@ describe("Composer", () => {
     expect(screen.getAllByRole('button')).toHaveLength(1)
   })
 
-  it('is a glass pill with a round send button and a 16px input', () => {
+  it('is a glass field and send button with the standard corners and a 16px input', () => {
     render(<Composer onSend={() => {}} />)
     const pill = field().parentElement!
     expect(pill.className).toContain('glass')
-    expect(pill.className).toContain('rounded-[28px]')
-    expect(send().className).toContain('rounded-full')
+    expect(pill.className).toContain('rounded-lg')
+    expect(send().className).toContain('rounded-lg')
     expect(field().className).toContain('text-body-lg')
   })
 })

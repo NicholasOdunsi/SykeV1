@@ -1,13 +1,9 @@
-import type { CalendarEvent } from "@/components/chat/event-calendar"
-import type { EventDateGroup } from "@/components/chat/multiple-event-results"
-import type { EventDirectionsData } from "@/components/chat/event-directions"
-import type { RideOption } from "@/components/chat/event-ride-options"
-import type { EventMapPin } from "@/components/chat/event-map"
-import type { EventResult } from "@/components/chat/single-event-result"
+import type { CalendarEvent, EventDateGroup, EventDirectionsData, EventMapPin, EventResult, RideOption } from "@/lib/schemas"
 
 export const sykeReplyExample = "Here is the event i think you will enjoy the most"
 
 const portraitDirectory = "/events/dance-eko-2026"
+const danceEkoIcon = `${portraitDirectory}/site-icon.png`
 
 export const eventExample = {
   title: "Dance Èkó 2026",
@@ -34,8 +30,8 @@ export const eventExample = {
     ],
     entry: { badge: "18+", description: "Valid government ID required" },
     sources: [
-      { label: "Festival FAQs", href: "https://danceeko.com/faq", iconSrc: `${portraitDirectory}/site-icon.png` },
-      { label: "Official lineup", href: "https://danceeko.com/#lineup" },
+      { label: "Festival FAQs", href: "https://danceeko.com/faq", iconSrc: danceEkoIcon },
+      { label: "Official lineup", href: "https://danceeko.com/#lineup", iconSrc: danceEkoIcon },
     ],
   },
 } satisfies EventResult

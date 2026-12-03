@@ -33,6 +33,10 @@
   --color-g800: #1d1d1d;
   --color-g900: #111111;
 
+  /* Color: brand and artwork. Named so no component carries a raw hex. */
+  --color-poster-scrim: #10232c; /* the deep teal that fades a poster into its title */
+  --color-spotify: #1ed760;
+
   /* Type scale: size / line-height / weight (DM Sans) */
   --text-link: 14px;
   --text-link--line-height: 22px;
@@ -130,8 +134,8 @@
   border: 1px solid color-mix(in oklab, var(--background) 70%, transparent);
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, white 80%, transparent),
-    0 1px 2px color-mix(in oklab, var(--color-g900) 6%, transparent),
-    0 10px 28px color-mix(in oklab, var(--color-g900) 10%, transparent);
+    0 1px 2px color-mix(in oklab, var(--color-g900) 4%, transparent),
+    0 3px 10px color-mix(in oklab, var(--color-g900) 4%, transparent);
 
   @supports not (backdrop-filter: blur(1px)) {
     background-color: color-mix(in oklab, var(--background) 92%, transparent);
@@ -150,10 +154,16 @@
 }
 
 .dark .glass {
+  /* A dark grey (G800), not the page colour, so the composer reads as a surface on the near-black page. */
+  background-color: color-mix(in oklab, var(--color-g800) 92%, transparent);
   border-color: color-mix(in oklab, white 12%, transparent);
   box-shadow:
     inset 0 1px 0 color-mix(in oklab, white 14%, transparent),
-    0 10px 28px rgb(0 0 0 / 34%);
+    0 3px 10px rgb(0 0 0 / 20%);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-g800);
+  }
 }
 
 @theme inline {
@@ -191,7 +201,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  /* Every corner is 4px. All steps resolve to the one brand radius, so no component can drift larger. */
+  /* Every corner is 12px. All steps resolve to the one brand radius, so no component can drift. */
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -199,6 +209,8 @@
   --radius-2xl: var(--radius);
   --radius-3xl: var(--radius);
   --radius-4xl: var(--radius);
+  /* A card inside a card: 8px, so the inner corners read as nested, not as round as the one around them. */
+  --radius-inner: 8px;
 }
 
 /* Semantic colors, light. Every value is a palette token. */
@@ -227,7 +239,7 @@
   --chart-3: var(--color-g300);
   --chart-4: var(--color-g500);
   --chart-5: var(--color-g700);
-  --radius: 4px;
+  --radius: 12px;
   --sidebar: var(--color-g10);
   --sidebar-foreground: var(--color-g900);
   --sidebar-primary: var(--color-g900);
@@ -250,7 +262,8 @@
   --primary-foreground: var(--color-g900);
   --secondary: var(--color-g700);
   --secondary-foreground: var(--color-g0);
-  --muted: var(--color-g700);
+  /* G800, the same grey as the composer and the chat bubbles, so cards and bubbles match. */
+  --muted: var(--color-g800);
   --muted-foreground: var(--color-g80);
   --accent: var(--color-g700);
   --accent-foreground: var(--color-g0);

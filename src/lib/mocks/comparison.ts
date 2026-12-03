@@ -1,5 +1,6 @@
-import type { ComparisonEvent } from "@/components/chat/event-comparison"
+import type { ComparisonEvent } from "@/lib/schemas"
 import { eventExample } from "@/lib/mocks/events"
+import { ticketTypesSingle } from "@/lib/mocks/tickets"
 
 /**
  * Four events on Sunday 20 December 2026 in Lagos, the real clash. Dance Èkó's figures are from our other
@@ -21,7 +22,11 @@ export const eventComparisonExample = {
       venue: "Orange Island",
       area: "Lekki",
       price: 20_000,
-      ticketSource: { label: "Dance Èkó", href: eventExample.ticketHref },
+      ticketSource: {
+        label: "Dance Èkó",
+        href: eventExample.ticketHref,
+        iconSrc: "/events/dance-eko-2026/site-icon.png",
+      },
       sound: "House · Amapiano",
       lineup: "Heavy-K, Phaphane, Jnr SA +3",
       note: "18+ · ID required",
@@ -47,7 +52,7 @@ export const eventComparisonExample = {
       venue: "J. Randle Centre",
       area: "Onikan",
       price: 16_150,
-      ticketSource: { label: "Jetron", href: "https://www.jetronticket.com/ekogroovedec" },
+      ticketSource: ticketTypesSingle.source,
       sound: "Afrobeats · Afro-house",
       lineup: "SPINALL and guests",
       note: "Dress code: all black",

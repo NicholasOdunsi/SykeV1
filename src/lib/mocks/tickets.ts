@@ -1,5 +1,4 @@
-import type { EventSource } from "@/components/chat/event-sources"
-import type { TicketType } from "@/components/chat/event-ticket-types"
+import type { EventSource, TicketType } from "@/lib/schemas"
 
 // Real ticket lineups for December 2026 Lagos events, as reported when this was written. Organisers
 // publish names and prices only, so there are no perks. Prices are in naira and may change.

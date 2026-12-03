@@ -1,4 +1,4 @@
-import type { ArtistResult } from "@/components/chat/artist-search-result"
+import type { ArtistResult } from "@/lib/schemas"
 
 export const davidoExample = {
   name: "Davido",
