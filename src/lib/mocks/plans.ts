@@ -33,15 +33,15 @@ const weekendEvents = eventGroups.flatMap(({ date, events }) => events.map((even
 /** The saved-plan rail uses the same events and collaborator data as the card. */
 export const planExamples = [
   withEvents(
-    { id: "detty-december-crew", name: "Detty December crew", memberCount: 4, category: "Nightlife", collaborators: [zainab, tobi, ada, kunle] },
+    { id: "detty-december-crew", name: "Detty December crew", memberCount: 4, category: "Nightlife", joinCode: "K7MQ4XWD", collaborators: [zainab, tobi, ada, kunle] },
     addedByAmong(eventsWithPosters(["dance-eko-2026", "house-arrest", "eko-groove", "grand-opening", "christmas-eve", "young-thug"]), ["You", zainab.email, tobi.email, ada.email, kunle.email, "You"]),
   ),
   withEvents(
-    { id: "lagos-weekend", name: "Lagos weekend", memberCount: 2, category: "Weekend", collaborators: [tobi, ada] },
+    { id: "lagos-weekend", name: "Lagos weekend", memberCount: 2, category: "Weekend", joinCode: "H2VR9CPA", collaborators: [tobi, ada] },
     addedByAmong(eventsWithPosters(["tida-and-friends", "dance-eko-2026", "house-arrest"]), [tobi.email, "You", ada.email]),
   ),
   withEvents(
-    { id: "nye-2026", name: "NYE 2026", memberCount: 1, category: "Live music", collaborators: [kunle] },
+    { id: "nye-2026", name: "NYE 2026", memberCount: 1, category: "Live music", joinCode: "W5TN3ZEB", collaborators: [kunle] },
     addedByAmong(eventCalendarEvents.filter((event) => event.title === "Greater Lagos Countdown"), [kunle.email]),
   ),
 ] satisfies readonly PlanSummary[]
@@ -126,3 +126,18 @@ export const discoverPlanExamples = [
     [...eventsWithPosters(["young-thug"]), ...eventsTitled("Greater Lagos Countdown", "Ajido Moohengoh Campfire Festival")],
   ),
 ] satisfies readonly PlanDiscovery[]
+
+/**
+ * Private plans that only a code opens. Search never lists them; typing the code finds one. Sample data
+ * for the join flow: the codes here are what someone would have been sent.
+ */
+export const joinablePlanExamples = [
+  withEvents(
+    { id: "tobis-birthday", name: "Tobi’s birthday weekend", memberCount: 3, category: "Weekend", visibility: "private", joinCode: "R3NH8TZP", collaborators: [tobi, ada] },
+    eventsWithPosters(["tida-and-friends", "dance-eko-2026", "house-arrest"]),
+  ),
+  withEvents(
+    { id: "adas-hen-weekend", name: "Ada’s hen weekend", memberCount: 4, category: "Nightlife", visibility: "private", joinCode: "M6DC2KYF", collaborators: [ada, zainab, kunle] },
+    [...eventsWithPosters(["eko-groove", "christmas-eve"]), ...eventsTitled("African Fashion Week")],
+  ),
+] satisfies readonly PlanSummary[]

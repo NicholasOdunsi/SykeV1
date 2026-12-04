@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { JOIN_CODE_PATTERN } from "@/lib/plan-code"
 
 /**
  * The data every chat result renders, as zod schemas. This is the contract between whatever finds
@@ -251,6 +252,8 @@ export const PlanSummarySchema = z.object({
   color: z.string().optional(),
   /** Who can see it. Plans from before this field are treated as private. */
   visibility: z.enum(["public", "private"]).optional(),
+  /** The code that lets someone join this plan: 8 characters, kept by the owner. Others never see it. */
+  joinCode: z.string().regex(JOIN_CODE_PATTERN).optional(),
   events: z.array(CalendarEventSchema).optional(),
   collaborators: z.array(StoredPlanCollaboratorSchema)
     .transform((people) => people.filter((person) => person !== undefined))

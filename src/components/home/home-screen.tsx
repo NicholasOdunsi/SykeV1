@@ -19,7 +19,8 @@ import { useChatPlanSelection } from "@/hooks/use-chat-plan-selection"
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
 import type { ChatEngine } from "@/lib/chat/engine"
 import { mockEngine } from "@/lib/chat/mock-engine"
-import { discoverPlanExamples, planExamples } from "@/lib/mocks/plans"
+import { discoverPlanExamples, joinablePlanExamples, planExamples } from "@/lib/mocks/plans"
+import { generateJoinCode } from "@/lib/plan-code"
 import { findPlanEventIndex } from "@/lib/plan-events"
 import { PLANS_ENABLED } from "@/lib/plans-feature"
 import type { CalendarEvent, PlanCollaborator, PlanDiscovery, PlanSummary } from "@/lib/schemas"
@@ -46,16 +47,17 @@ const planLookup = /\b(?:find|search|show|browse|look for|see)\b[^.!?]*\bplans?\
  * button becomes Stop. Several chats can be open: the menu lists them,
  * starts a new chat and switches between them, and a chat keeps working while you look at another.
  */
-export function HomeScreen({ engine = mockEngine, plans = planExamples, discover = discoverPlanExamples }: { engine?: ChatEngine; plans?: readonly PlanSummary[]; discover?: readonly PlanDiscovery[] }) {
+export function HomeScreen({ engine = mockEngine, plans = planExamples, discover = discoverPlanExamples, joinable = joinablePlanExamples }: { engine?: ChatEngine; plans?: readonly PlanSummary[]; discover?: readonly PlanDiscovery[]; joinable?: readonly PlanSummary[] }) {
   const { chats, active, newChat, select, send, stop } = useChats(engine)
   const [view, setView] = useState<"syke" | "plans">("syke")
   const [localPlans, setLocalPlans] = useState<PlanSummary[]>([])
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set())
   const [invites, setInvites] = useState<Record<string, PlanCollaborator[]>>({})
   const [eventEdits, setEventEdits] = useState<Record<string, Pick<PlanSummary, "events" | "eventCount">>>({})
+  const [codes, setCodes] = useState<Record<string, string>>({})
   const personalPlans = [...localPlans, ...plans]
     .filter((plan) => !removed.has(plan.id))
-    .map((plan) => ({ ...plan, ...eventEdits[plan.id] }))
+    .map((plan) => ({ ...plan, ...eventEdits[plan.id], ...(codes[plan.id] ? { joinCode: codes[plan.id] } : {}) }))
     .map((plan) => (invites[plan.id] ? { ...plan, collaborators: invites[plan.id], memberCount: 1 + invites[plan.id].length } : plan))
   const destinations = { plans: personalPlans, onSavedChange: setEventSaved, onCreate: savePlan }
   const chatPlan = useChatPlanSelection(active.id, personalPlans)
@@ -260,6 +262,9 @@ export function HomeScreen({ engine = mockEngine, plans = planExamples, discover
           destinations={destinations}
           onSavePlan={savePlan}
           onRemovePlan={removePlan}
+          joinable={joinable}
+          onJoinPlan={(plan) => savePlan({ ...plan, joinCode: undefined })}
+          onNewCode={(plan) => setCodes((previous) => ({ ...previous, [plan.id]: generateJoinCode() }))}
           onInvitedChange={updateInvites}
           onCreatePlan={savePlan}
         />

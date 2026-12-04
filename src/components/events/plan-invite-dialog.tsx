@@ -2,11 +2,12 @@
 
 import { useState } from "react"
 import { Dialog } from "@base-ui/react/dialog"
-import { CaretLeft, PaperPlaneTilt, X } from "@phosphor-icons/react"
+import { ArrowsClockwise, CaretLeft, Check, Copy, PaperPlaneTilt, X } from "@phosphor-icons/react"
 import { PlanContributorAvatar } from "@/components/events/plan-contributor-avatar"
 import { Button } from "@/components/ui/button"
 import { DialogSheet } from "@/components/ui/dialog-sheet"
 import { Input } from "@/components/ui/input"
+import { formatJoinCode } from "@/lib/plan-code"
 import { PlanContributorEmailSchema, type PlanCollaborator } from "@/lib/schemas"
 
 const sameEmail = (left: string, right: string) => left.toLowerCase() === right.toLowerCase()
@@ -90,15 +91,59 @@ function InviteBody({ invited, onInvitedChange }: {
   )
 }
 
+/** The plan's join code: shown to copy and share, and replaceable if it got passed on too widely. */
+function JoinCode({ code, onNewCode }: { code: string; onNewCode?: () => void }) {
+  const [copied, setCopied] = useState(false)
+
+  return (
+    <div>
+      <p className="mb-2 text-body-bold">Invite with a code</p>
+      <div className="flex items-center gap-2 rounded-lg bg-muted py-2 ps-3 pe-2">
+        <p aria-label={`Join code ${code.split("").join(" ")}`} className="flex-1 font-mono text-title-body tracking-widest">{formatJoinCode(code)}</p>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            void navigator.clipboard?.writeText(code).then(() => setCopied(true))
+          }}
+        >
+          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          {copied ? "Copied" : "Copy code"}
+        </Button>
+      </div>
+      <p className="mt-2 text-body text-muted-foreground">Anyone with this code can join the plan.</p>
+      {onNewCode && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="mt-1 px-0 text-muted-foreground"
+          onClick={() => {
+            setCopied(false)
+            onNewCode()
+          }}
+        >
+          <ArrowsClockwise aria-hidden="true" />
+          Make a new code
+        </Button>
+      )}
+    </div>
+  )
+}
+
 /**
- * A second sheet over the New plan dialog, for inviting people by email: type one and send it. The back
- * button returns to the plan; whoever is invited is kept.
+ * A second sheet for inviting people by email: type one and send it. A plan that has a join code also
+ * shows it here, to copy. The back button returns to the plan; whoever is invited is kept.
  */
-export function PlanInviteDialog({ open, onOpenChange, invited, onInvitedChange }: {
+export function PlanInviteDialog({ open, onOpenChange, invited, onInvitedChange, joinCode, onNewCode }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   invited: readonly PlanCollaborator[]
   onInvitedChange: (invited: PlanCollaborator[]) => void
+  /** The plan's code, when it has one (a plan that is only being made doesn't yet). */
+  joinCode?: string
+  onNewCode?: () => void
 }) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -111,6 +156,7 @@ export function PlanInviteDialog({ open, onOpenChange, invited, onInvitedChange 
         </div>
         <Dialog.Description className="sr-only">Add people to this plan by email.</Dialog.Description>
         <InviteBody invited={invited} onInvitedChange={onInvitedChange} />
+        {joinCode && <div className="mt-5"><JoinCode code={joinCode} onNewCode={onNewCode} /></div>}
         <Dialog.Close render={<Button type="button" size="lg" className="mt-6 w-full" />}>Done</Dialog.Close>
       </DialogSheet>
     </Dialog.Root>

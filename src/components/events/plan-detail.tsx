@@ -25,6 +25,8 @@ export type PlanDetailActions = {
   onRemove?: () => void
   /** Your own plan: the people invited to it changed. */
   onInvitedChange?: (invited: PlanCollaborator[]) => void
+  /** Your own plan: make a new join code, so the old one stops working. */
+  onNewCode?: () => void
   destinations?: EventPlanDestinations
 }
 
@@ -33,7 +35,7 @@ export type PlanDetailActions = {
  * to invite more), share and a menu with remove, for someone else's a Remix plan button. Below, the events
  * as poster tiles on a timeline, and from `lg` up the month's calendar beside it.
  */
-export function PlanDetail({ plan, onRemix, onRemove, onInvitedChange, destinations, onClose }: { plan: PlanSummary | PlanDiscovery; onClose: () => void } & PlanDetailActions) {
+export function PlanDetail({ plan, onRemix, onRemove, onInvitedChange, onNewCode, destinations, onClose }: { plan: PlanSummary | PlanDiscovery; onClose: () => void } & PlanDetailActions) {
   const [inviting, setInviting] = useState(false)
   const [removing, setRemoving] = useState(false)
   const [remixing, setRemixing] = useState(false)
@@ -138,7 +140,7 @@ export function PlanDetail({ plan, onRemix, onRemove, onInvitedChange, destinati
         />
       )}
       {onInvitedChange && (
-        <PlanInviteDialog open={inviting} onOpenChange={setInviting} invited={people} onInvitedChange={onInvitedChange} />
+        <PlanInviteDialog open={inviting} onOpenChange={setInviting} invited={people} onInvitedChange={onInvitedChange} joinCode={plan.joinCode} onNewCode={onNewCode} />
       )}
       {onRemove && (
         <Dialog.Root open={removing} onOpenChange={setRemoving}>

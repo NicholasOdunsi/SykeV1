@@ -96,6 +96,16 @@ describe("an opened plan", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Removed House Arrest")
   })
 
+  it("shows the join code in the invite sheet of your own plan, and can replace it", async () => {
+    const onNewCode = vi.fn()
+    render(<PlanCard plan={planExamples[0]} onRemove={vi.fn()} onInvitedChange={vi.fn()} onNewCode={onNewCode} />)
+    await open(planExamples[0].name)
+    await userEvent.click(screen.getByRole("button", { name: "Add collaborators" }))
+    expect(await screen.findByText("K7MQ 4XWD")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Make a new code" }))
+    expect(onNewCode).toHaveBeenCalledOnce()
+  })
+
   it("lets you add collaborators to your own plan, and remove it only after confirming", async () => {
     const onRemove = vi.fn()
     const onInvitedChange = vi.fn()

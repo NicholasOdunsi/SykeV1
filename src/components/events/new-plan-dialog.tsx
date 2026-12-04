@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { DialogSheet } from "@/components/ui/dialog-sheet"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
+import { generateJoinCode } from "@/lib/plan-code"
 import type { CalendarEvent, PlanCollaborator, PlanSummary } from "@/lib/schemas"
 
 const MAX_NAME_LENGTH = 60
@@ -33,6 +34,7 @@ function NewPlanForm({ initial, onCreate }: { initial?: PlanDraft; onCreate: (pl
       eventCount: initial?.events.length ?? 0,
       color,
       visibility: isPrivate ? "private" : "public",
+      joinCode: generateJoinCode(),
       events: [...(initial?.events ?? [])],
       collaborators: invited,
     })
