@@ -8,8 +8,8 @@ const signal = () => new AbortController().signal
 
 describe("pickScenario", () => {
   it.each([
-    ["Plan my weekend for me", "list"],
-    ["Generate a plan for me for this weekend", "list"],
+    ["Plan my weekend for me", "weekend-plan"],
+    ["Generate a plan for me for this weekend", "weekend-plan"],
     ["What's on this weekend?", "list"],
     ["See events around me", "map"],
     ["Curate events with my friends", "comparison"],
@@ -63,7 +63,7 @@ describe("mock engine", () => {
     const onStatus = vi.fn()
     const parts = await createMockEngine({ thinkingMs: 0 }).respond("Plan my weekend for me", { signal: signal(), onStatus })
     expect(onStatus.mock.calls.map(([status]) => status)).toEqual(pickScenario("Plan my weekend for me").statuses)
-    expect(parts.map((part) => part.type)).toEqual(["text", "event-list"])
+    expect(parts.map((part) => part.type)).toEqual(["text", "plan"])
   })
 
   it("rejects with an abort error when stopped part way", async () => {

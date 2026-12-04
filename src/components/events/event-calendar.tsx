@@ -6,7 +6,8 @@ import { CaretLeft, Ticket } from "@phosphor-icons/react"
 import { EventPoster } from "@/components/events/event-poster"
 import { PosterFallback } from "@/components/events/poster-fallback"
 import { PriceTag } from "@/components/events/price-tag"
-import { SaveToPlanButton } from "@/components/events/save-to-plan-button"
+import { AddEventToPlanButton, type EventPlanDestinations } from "@/components/events/add-event-to-plan-button"
+import { EventPlanButton, type EventPlanControls } from "@/components/events/event-plan-button"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { animateScroll, cssEase, prefersReducedMotion } from "@/lib/motion"
 import type { CalendarEvent } from "@/lib/schemas"
@@ -237,11 +238,17 @@ function DayCell({
   )
 }
 
-function DayCard({ event, first }: { event: CalendarEvent; first: boolean }) {
+function DayCard({ event, first, planControls, destinations }: {
+  event: CalendarEvent
+  first: boolean
+  planControls?: EventPlanControls
+  destinations?: EventPlanDestinations
+}) {
+  const artwork = useRef<HTMLDivElement>(null)
   // Same row as the results list: a square poster beside the title, venue and price, sized by the container.
   return (
     <li data-card className="relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5">
-      <div data-part="tile" className="relative z-10 size-10 shrink-0 overflow-hidden rounded-lg @[240px]:size-12 @[340px]:size-16">
+      <div ref={artwork} data-part="tile" className="relative z-10 size-10 shrink-0 overflow-hidden rounded-lg @[240px]:size-12 @[340px]:size-16">
         <EventPoster title={event.title} src={event.posterSrc} width={96} height={128} loading="eager" className="size-full object-[35%_center]" />
         {first && event.posterSrc && <span data-part="scrim" aria-hidden="true" className="absolute inset-0 bg-black/40" />}
       </div>
@@ -255,7 +262,9 @@ function DayCard({ event, first }: { event: CalendarEvent; first: boolean }) {
           <a href={event.ticketHref} aria-label={`Tickets for ${event.title}`} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
             <Ticket aria-hidden="true" />
           </a>
-          <SaveToPlanButton label={event.title} />
+          {destinations && !planControls ? <AddEventToPlanButton event={event} destinations={destinations} /> : (
+            <EventPlanButton event={event} controls={planControls} artwork={artwork} />
+          )}
         </div>
       </div>
     </li>
@@ -270,10 +279,14 @@ function DayCard({ event, first }: { event: CalendarEvent; first: boolean }) {
 export function EventCalendar({
   month,
   events,
+  planControls,
+  destinations,
 }: {
   /** The month to show, as "YYYY-MM". */
   month: string
   events: readonly CalendarEvent[]
+  planControls?: EventPlanControls
+  destinations?: EventPlanDestinations
 }) {
   const [year, monthNumber] = month.split("-").map(Number)
   const first = new Date(Date.UTC(year, monthNumber - 1, 1))
@@ -349,7 +362,10 @@ export function EventCalendar({
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeDay()
+    const onKey = (e: KeyboardEvent) => {
+      const dialog = e.target instanceof HTMLElement ? e.target.closest('[role="dialog"]') : null
+      if (e.key === "Escape" && !e.defaultPrevented && (!dialog || dialog.contains(frameRef.current))) closeDay()
+    }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   })
@@ -416,7 +432,13 @@ export function EventCalendar({
             </div>
             <ul className="grid gap-4">
               {dayEvents.map((event, index) => (
-                <DayCard key={`${event.title}-${event.ticketHref}`} event={event} first={index === 0} />
+                <DayCard
+                  key={`${event.title}-${event.ticketHref}`}
+                  event={event}
+                  first={index === 0}
+                  planControls={planControls}
+                  destinations={destinations}
+                />
               ))}
             </ul>
           </div>

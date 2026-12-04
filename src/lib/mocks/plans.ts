@@ -1,14 +1,21 @@
 import { eventCalendarEvents, eventGroups } from "@/lib/mocks/events"
 import type { CalendarEvent, PlanDiscovery, PlanSummary } from "@/lib/schemas"
 
-const tobi = { name: "Tobi", portraitSrc: "/plans/avatars/tobi.webp" }
-const zainab = { name: "Zainab", portraitSrc: "/plans/avatars/zainab.webp" }
-const ada = { name: "Ada", portraitSrc: "/plans/avatars/ada.webp" }
-const kunle = { name: "Kunle", portraitSrc: "/plans/avatars/kunle.webp" }
+const tobi = { email: "tobi@example.com" }
+const zainab = { email: "zainab@example.com" }
+const ada = { email: "ada@example.com" }
+const kunle = { email: "kunle@example.com" }
 
 function eventsWithPosters(posters: readonly string[]) {
   return posters.flatMap((poster) => {
-    const event = eventCalendarEvents.find((entry) => entry.posterSrc?.endsWith(`/${poster}.webp`))
+    const event = eventCalendarEvents.find((entry) => entry.posterSrc?.includes(`/${poster}.`))
+    return event ? [event] : []
+  })
+}
+
+function eventsTitled(...titles: readonly string[]) {
+  return titles.flatMap((title) => {
+    const event = eventCalendarEvents.find((entry) => entry.title === title)
     return event ? [event] : []
   })
 }
@@ -17,21 +24,25 @@ function withEvents<T extends Omit<PlanSummary, "eventCount" | "events">>(plan: 
   return { ...plan, events, eventCount: events.length }
 }
 
+function addedByAmong(events: CalendarEvent[], contributors: readonly string[]) {
+  return events.map((event, index) => ({ ...event, addedBy: contributors[index % contributors.length] }))
+}
+
 const weekendEvents = eventGroups.flatMap(({ date, events }) => events.map((event) => ({ ...event, date })))
 
 /** The saved-plan rail uses the same events and collaborator data as the card. */
 export const planExamples = [
   withEvents(
     { id: "detty-december-crew", name: "Detty December crew", memberCount: 4, category: "Nightlife", collaborators: [zainab, tobi, ada, kunle] },
-    eventsWithPosters(["dance-eko-2026", "house-arrest", "eko-groove", "grand-opening", "christmas-eve", "young-thug"]),
+    addedByAmong(eventsWithPosters(["dance-eko-2026", "house-arrest", "eko-groove", "grand-opening", "christmas-eve", "young-thug"]), ["You", zainab.email, tobi.email, ada.email, kunle.email, "You"]),
   ),
   withEvents(
     { id: "lagos-weekend", name: "Lagos weekend", memberCount: 2, category: "Weekend", collaborators: [tobi, ada] },
-    eventsWithPosters(["tida-and-friends", "dance-eko-2026", "house-arrest"]),
+    addedByAmong(eventsWithPosters(["tida-and-friends", "dance-eko-2026", "house-arrest"]), [tobi.email, "You", ada.email]),
   ),
   withEvents(
     { id: "nye-2026", name: "NYE 2026", memberCount: 1, category: "Live music", collaborators: [kunle] },
-    eventCalendarEvents.filter((event) => event.title === "Greater Lagos Countdown"),
+    addedByAmong(eventCalendarEvents.filter((event) => event.title === "Greater Lagos Countdown"), [kunle.email]),
   ),
 ] satisfies readonly PlanSummary[]
 
@@ -46,39 +57,72 @@ export const discoverPlanExamples = [
     {
       id: "december-on-a-budget",
       name: "Detty December, on a budget",
-      creator: tobi.name,
+      creator: "Tobi",
       description: "Free and lower-priced nights out in Lagos.",
       followerCount: 128,
       memberCount: 1,
       category: "Nightlife",
-      collaborators: [tobi],
     },
-    eventsWithPosters(["house-arrest", "eko-groove"]),
+    [...eventsWithPosters(["house-arrest", "eko-groove"]), ...eventsTitled("Greater Lagos Countdown")],
   ),
   withEvents(
     {
       id: "detty-village-nights",
       name: "Big nights at Detty Village",
-      creator: zainab.name,
+      creator: "Zainab",
       description: "Wizkid, Lauryn Hill and Young Thug.",
       followerCount: 342,
       memberCount: 2,
       category: "Live music",
-      collaborators: [zainab, kunle],
     },
-    eventsWithPosters(["grand-opening", "lauryn-hill", "young-thug"]),
+    eventsWithPosters(["grand-opening", "summer-walker", "young-thug"]),
   ),
   withEvents(
     {
       id: "lagos-for-the-culture",
       name: "Lagos for the culture",
-      creator: ada.name,
+      creator: "Ada",
       description: "House, amapiano and a Christmas Eve special.",
       followerCount: 87,
       memberCount: 3,
       category: "Culture",
-      collaborators: [ada, tobi, zainab],
     },
-    eventsWithPosters(["dance-eko-2026", "eko-groove", "christmas-eve"]),
+    [...eventsWithPosters(["dance-eko-2026", "tida-and-friends"]), ...eventsTitled("Lagos Biennial", "Aso-Oke Festival")],
+  ),
+  withEvents(
+    {
+      id: "christmas-week",
+      name: "Christmas week in Lagos",
+      creator: "Zainab",
+      description: "Lauryn Hill, Christmas Eve and Waje.",
+      followerCount: 64,
+      memberCount: 1,
+      category: "Live music",
+    },
+    [...eventsWithPosters(["lauryn-hill", "christmas-eve"]), ...eventsTitled("Waje: The Unexpected Christmas")],
+  ),
+  withEvents(
+    {
+      id: "weekend-with-the-girls",
+      name: "Weekend with the girls",
+      creator: "Ada",
+      description: "Fashion, house and a Saturday that runs late.",
+      followerCount: 156,
+      memberCount: 2,
+      category: "Weekend",
+    },
+    [...eventsWithPosters(["eko-groove", "house-arrest"]), ...eventsTitled("African Fashion Week")],
+  ),
+  withEvents(
+    {
+      id: "ring-in-2027",
+      name: "Ring in 2027",
+      creator: "Kunle",
+      description: "Young Thug, the countdown and a campfire.",
+      followerCount: 41,
+      memberCount: 1,
+      category: "Nightlife",
+    },
+    [...eventsWithPosters(["young-thug"]), ...eventsTitled("Greater Lagos Countdown", "Ajido Moohengoh Campfire Festival")],
   ),
 ] satisfies readonly PlanDiscovery[]

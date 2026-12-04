@@ -1,19 +1,27 @@
 "use client"
 
+import { useRef } from "react"
 import { Ticket } from "@phosphor-icons/react"
+import { EventPlanButton, type EventPlanControls } from "@/components/events/event-plan-button"
 import { EventPoster } from "@/components/events/event-poster"
 import { PriceTag } from "@/components/events/price-tag"
-import { SaveToPlanButton } from "@/components/events/save-to-plan-button"
 import { buttonVariants } from "@/components/ui/button"
-import type { EventDateGroup, EventListEntry } from "@/lib/schemas"
+import type { CalendarEvent, EventDateGroup } from "@/lib/schemas"
 import { cn } from "@/lib/utils"
 
 const dateFormat = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" })
 
-function EventListRow({ event }: { event: EventListEntry }) {
+function EventListRow({ event, planControls }: {
+  event: CalendarEvent
+  planControls?: EventPlanControls
+}) {
+  const artwork = useRef<HTMLSpanElement>(null)
+
   return (
     <li className="flex items-start gap-2.5">
-      <EventPoster title={event.title} src={event.posterSrc} className="size-10 shrink-0 rounded-lg object-[35%_center] @[240px]:size-12 @[340px]:size-16" />
+      <span ref={artwork} className="size-10 shrink-0 @[240px]:size-12 @[340px]:size-16">
+        <EventPoster title={event.title} src={event.posterSrc} className="size-full rounded-lg object-[35%_center]" />
+      </span>
       <div className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-1 gap-y-1 @[340px]:gap-y-0">
         <h4 title={event.title} className="col-start-1 row-start-1 line-clamp-2 text-xs font-semibold text-balance [overflow-wrap:anywhere] @[260px]:text-body-bold">{event.title}</h4>
         <p title={event.venue} className="col-start-1 row-start-2 truncate text-xs text-muted-foreground @[340px]:text-body">{event.venue}</p>
@@ -25,7 +33,7 @@ function EventListRow({ event }: { event: EventListEntry }) {
           >
             <Ticket aria-hidden="true" />
           </a>
-          <SaveToPlanButton label={event.title} />
+          <EventPlanButton event={event} controls={planControls} artwork={artwork} />
         </div>
         <PriceTag className={cn("col-start-1 row-start-3 min-w-0 @[340px]:mt-0.5", event.priceLabel === "Price TBA" && "text-muted-foreground")}>
           <span className="[overflow-wrap:anywhere]">{event.priceLabel}</span>
@@ -36,7 +44,10 @@ function EventListRow({ event }: { event: EventListEntry }) {
 }
 
 /** Groups compact event rows by date, with ticket and save actions in a consistent column. */
-export function MultipleEventResults({ groups }: { groups: readonly EventDateGroup[] }) {
+export function MultipleEventResults({ groups, planControls }: {
+  groups: readonly EventDateGroup[]
+  planControls?: EventPlanControls
+}) {
   if (groups.length === 0) return null
 
   return (
@@ -50,7 +61,9 @@ export function MultipleEventResults({ groups }: { groups: readonly EventDateGro
           <span aria-hidden="true" className="absolute start-[-5px] top-1.5 size-3 rounded-full bg-foreground" />
           <h3 className="text-body-bold @[340px]:text-body-lg-bold"><time dateTime={date}>{dateFormat.format(new Date(date))}</time></h3>
           <ul className="mt-3 space-y-4">
-            {events.map((event) => <EventListRow key={`${event.title}-${event.ticketHref}`} event={event} />)}
+            {events.map((event) => (
+              <EventListRow key={`${event.title}-${event.ticketHref}`} event={{ ...event, date }} planControls={planControls} />
+            ))}
           </ul>
         </li>
       ))}

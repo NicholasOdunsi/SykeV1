@@ -167,6 +167,8 @@
   --radius-4xl: var(--radius);
   /* A card inside a card: the same 4px, so nested corners match. */
   --radius-inner: var(--radius);
+  /* Dialogs and sheets that slide over the page: 8px, one step softer than what sits on it. */
+  --radius-sheet: 8px;
 }
 
 /* Semantic colors, light. Every value is a palette token. */

@@ -1,8 +1,9 @@
 "use client"
 
+import { useRef } from "react"
 import { SpotifyLogo, Ticket } from "@phosphor-icons/react"
+import { EventPlanButton, type EventPlanControls } from "@/components/events/event-plan-button"
 import { PriceTag } from "@/components/events/price-tag"
-import { SaveToPlanButton } from "@/components/events/save-to-plan-button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import type { ArtistResult, Concert } from "@/lib/schemas"
@@ -10,13 +11,15 @@ import type { ArtistResult, Concert } from "@/lib/schemas"
 const monthFormat = new Intl.DateTimeFormat("en", { month: "short", timeZone: "UTC" })
 const fullDateFormat = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" })
 
-function ConcertRow({ concert }: { concert: Concert }) {
+function ConcertRow({ concert, artist, planControls }: { concert: Concert; artist: string; planControls?: EventPlanControls }) {
+  const artwork = useRef<HTMLTimeElement>(null)
   const date = new Date(concert.date)
   const eventLabel = `${concert.location} on ${fullDateFormat.format(date)}`
+  const title = concert.title ?? `${artist} · ${concert.location}`
 
   return (
     <li className="flex items-start gap-3 @[340px]:gap-4">
-      <time dateTime={concert.date} className="grid size-10 shrink-0 content-center justify-items-center rounded-lg bg-background @[340px]:size-12">
+      <time ref={artwork} dateTime={concert.date} className="grid size-10 shrink-0 content-center justify-items-center rounded-lg bg-background @[340px]:size-12">
         <span className="text-body-bold leading-5">{monthFormat.format(date)}</span>
         <span className="text-body leading-5">{date.getUTCDate()}</span>
       </time>
@@ -31,7 +34,12 @@ function ConcertRow({ concert }: { concert: Concert }) {
           >
             <Ticket aria-hidden="true" />
           </a>
-          <SaveToPlanButton label={eventLabel} />
+          <EventPlanButton
+            event={{ title, date: concert.date, venue: concert.venue, priceLabel: concert.priceRange ?? "Price TBA", ticketHref: concert.ticketHref }}
+            label={planControls ? `${title} on ${fullDateFormat.format(date)}` : eventLabel}
+            controls={planControls}
+            artwork={artwork}
+          />
         </div>
         {concert.priceRange && <PriceTag className="col-span-2 @[340px]:mt-0.5">{concert.priceRange}</PriceTag>}
       </div>
@@ -39,7 +47,8 @@ function ConcertRow({ concert }: { concert: Concert }) {
   )
 }
 
-export function ArtistSearchResult({ artist }: { artist: ArtistResult }) {
+/** Shows an artist and their dated concerts with ticket and plan actions. */
+export function ArtistSearchResult({ artist, planControls }: { artist: ArtistResult; planControls?: EventPlanControls }) {
   return (
     <article data-slot="artist-search-result" aria-label={artist.name} className="@container w-full max-w-chat-result rounded-lg bg-muted p-3 text-foreground">
       <header className="flex items-center gap-3 @[340px]:gap-4">
@@ -61,7 +70,7 @@ export function ArtistSearchResult({ artist }: { artist: ArtistResult }) {
       <h4 className="mt-4 mb-3 text-body-bold">Concert dates</h4>
       {artist.concerts.length ? (
         <ul className="space-y-3 @[340px]:space-y-4">
-          {artist.concerts.map((concert) => <ConcertRow key={concert.ticketHref} concert={concert} />)}
+          {artist.concerts.map((concert) => <ConcertRow key={concert.ticketHref} concert={concert} artist={artist.name} planControls={planControls} />)}
         </ul>
       ) : (
         <p className="text-body text-muted-foreground">No upcoming concert dates.</p>

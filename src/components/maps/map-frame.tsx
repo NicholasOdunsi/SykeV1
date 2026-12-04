@@ -69,7 +69,8 @@ export function MapFrame({ label, slot, map, overlay, expandedMapClassName }: Ma
   useEffect(() => {
     if (!fullScreen) return
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      const dialog = event.target instanceof HTMLElement ? event.target.closest('[role="dialog"]') : null
+      if (event.key === "Escape" && !event.defaultPrevented && (!dialog || dialog.contains(frameRef.current))) {
         interrupted.current = null
         setView("inline")
       }

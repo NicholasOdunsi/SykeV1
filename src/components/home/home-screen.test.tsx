@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { isAbortError, type ChatEngine } from "@/lib/chat/engine"
 import { createMockEngine } from "@/lib/chat/mock-engine"
+import { davidoExample } from "@/lib/mocks/artists"
+import { eventExample, eventGroups } from "@/lib/mocks/events"
 import { HomeScreen } from "./home-screen"
 
 const fast = createMockEngine({ thinkingMs: 0 })
@@ -59,24 +61,117 @@ describe("HomeScreen", () => {
     expect(isAbortError(new Error("boom"))).toBe(false)
   })
 
-  it("keeps the Plans tab disabled and answers weekend prompts with event results", async () => {
+  it("opens the Plans tab with your plans, and answers weekend prompts with a plan card", async () => {
     render(<HomeScreen engine={fast} />)
     const plans = screen.getByRole("tab", { name: "Plans" })
-    expect(plans).toHaveAttribute("aria-disabled", "true")
+    expect(plans).not.toHaveAttribute("aria-disabled", "true")
     await userEvent.click(plans)
-    expect(screen.queryByRole("tabpanel", { name: "Plans" })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("tab", { name: "Ask Syke", selected: true }))
-    await userEvent.keyboard("{ArrowRight}")
-    expect(screen.getByRole("tab", { name: "Ask Syke", selected: true })).toBeInTheDocument()
+    expect(await screen.findByRole("region", { name: "My plans" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { name: "Explore curated plans" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("tab", { name: "Ask Syke" }))
     await userEvent.type(box(), "Plan my weekend for me{Enter}")
-    expect(await screen.findByRole("list", { name: "Events by date" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Save to Plans" })).not.toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Open Weekend in Lagos" })).toBeInTheDocument()
+  })
+
+  it("adds a chat event to the chosen plan and opens the updated plan from the composer", async () => {
+    const user = userEvent.setup()
+    render(<HomeScreen engine={fast} />)
+    await user.type(box(), "What's on this weekend?{Enter}")
+
+    const add = await screen.findByRole("button", { name: "Add Dance Èkó 2026 to a plan" })
+    await user.click(add)
+    const getPicker = async () => within(await screen.findByRole("dialog", { name: "Add to plan" }))
+    const picker = await getPicker()
+    expect(picker.getAllByRole("button")[1]).toHaveAccessibleName("Create new plan")
+    expect(picker.getByRole("button", { name: /Detty December crew.*Already added/ })).toBeDisabled()
+    await user.click(picker.getByRole("button", { name: /NYE 2026.*1 event/ }))
+
+    expect(await screen.findByRole("button", { name: "View NYE 2026, 2 events" })).toBeVisible()
+    const heart = screen.getByRole("button", { name: "Add House Arrest to NYE 2026" })
+    await user.click(heart)
+    expect(screen.queryByRole("dialog", { name: "Add to plan" })).not.toBeInTheDocument()
+    expect(heart).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByRole("button", { name: "View NYE 2026, 3 events" })).toBeVisible()
+    await user.click(heart)
+    expect(heart).toHaveAttribute("aria-pressed", "false")
+    await user.click(screen.getByRole("button", { name: "View NYE 2026, 2 events" }))
+
+    const plan = within(await screen.findByRole("dialog", { name: "NYE 2026" }))
+    expect(plan.getByText("Dance Èkó 2026")).toBeVisible()
+    expect(plan.queryByText("House Arrest")).not.toBeInTheDocument()
+    expect(plan.getByText("Greater Lagos Countdown")).toBeVisible()
+  })
+
+  it("creates a plan from the first save and uses its full name in the pill label", async () => {
+    const user = userEvent.setup()
+    const name = "Lagos December weekend with the whole crew and their friends"
+    render(<HomeScreen engine={fast} plans={[]} />)
+    await user.type(box(), "What's on this weekend?{Enter}")
+    await user.click(await screen.findByRole("button", { name: "Add Dance Èkó 2026 to a plan" }))
+    await user.click(within(await screen.findByRole("dialog", { name: "Add to plan" })).getByRole("button", { name: "Create new plan" }))
+    const field = await screen.findByRole("textbox", { name: "Plan name" })
+    await user.type(field, `${name}{Enter}`)
+    const pill = await screen.findByRole("button", { name: `View ${name}, 1 event` })
+    expect(pill).toHaveAttribute("title", name)
+    expect(screen.queryByRole("dialog", { name: "Add to plan" })).not.toBeInTheDocument()
+  })
+
+  it("switches the chat destination without moving events between plans", async () => {
+    const user = userEvent.setup()
+    render(<HomeScreen engine={fast} />)
+    await user.type(box(), "What's on this weekend?{Enter}")
+    await user.click(await screen.findByRole("button", { name: "Add Dance Èkó 2026 to a plan" }))
+    const addToPlan = within(await screen.findByRole("dialog", { name: "Add to plan" }))
+    await user.click(addToPlan.getByRole("button", { name: /NYE 2026.*1 event/ }))
+
+    await user.click(await screen.findByRole("button", { name: "Change plan" }))
+    const switcher = within(await screen.findByRole("dialog", { name: "Change plan" }))
+    expect(switcher.getByRole("button", { name: /NYE 2026.*Current plan/ })).toBeDisabled()
+    await user.click(switcher.getByRole("button", { name: /Lagos weekend.*3 events/ }))
+    await user.click(screen.getByRole("button", { name: "Add Èkó Groove to Lagos weekend" }))
+    expect(screen.getByRole("button", { name: "View Lagos weekend, 4 events" })).toBeVisible()
+
+    await user.click(screen.getByRole("button", { name: "Change plan" }))
+    const switchBack = within(await screen.findByRole("dialog", { name: "Change plan" }))
+    await user.click(switchBack.getByRole("button", { name: /NYE 2026.*2 events/ }))
+    await user.click(screen.getByRole("button", { name: "View NYE 2026, 2 events" }))
+    const original = within(await screen.findByRole("dialog", { name: "NYE 2026" }))
+    expect(original.getByText("Dance Èkó 2026")).toBeVisible()
+    expect(original.queryByText("Èkó Groove")).not.toBeInTheDocument()
+  })
+
+  it("shares saves across single-event, list, and artist cards", async () => {
+    const user = userEvent.setup()
+    const engine: ChatEngine = {
+      respond: async () => [
+        { type: "event", event: eventExample },
+        { type: "event-list", groups: eventGroups },
+        { type: "artist", artist: davidoExample },
+      ],
+    }
+    render(<HomeScreen engine={engine} />)
+    await user.type(box(), "Show me events{Enter}")
+
+    const single = within(await screen.findByRole("article", { name: "Dance Èkó 2026" }))
+    await user.click(single.getByRole("button", { name: "Add Dance Èkó 2026 to a plan" }))
+    const picker = within(await screen.findByRole("dialog", { name: "Add to plan" }))
+    await user.click(picker.getByRole("button", { name: /NYE 2026.*1 event/ }))
+
+    const list = within(screen.getByRole("list", { name: "Events by date" }))
+    expect(list.getByRole("button", { name: "Add Dance Èkó 2026 to NYE 2026" })).toHaveAttribute("aria-pressed", "true")
+    const artist = within(screen.getByRole("article", { name: "Davido" }))
+    await user.click(artist.getByRole("button", { name: /Add Davido: ORIADÉ The Residency on December 17, 2026 to NYE 2026/ }))
+
+    await user.click(screen.getByRole("button", { name: "View NYE 2026, 3 events" }))
+    const plan = within(await screen.findByRole("dialog", { name: "NYE 2026" }))
+    expect(plan.getByText("Dec 17, 2026")).toBeVisible()
+    expect(plan.getByText("Davido: ORIADÉ The Residency")).toBeVisible()
   })
 
   it("keeps every chat: start a new one from the menu, then go back to the first", async () => {
     render(<HomeScreen engine={fast} />)
     await userEvent.type(box(), "Plan my weekend for me{Enter}")
-    expect(await screen.findByRole("list", { name: "Events by date" })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Open Weekend in Lagos" })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole("button", { name: "Menu" }))
     await screen.findByRole("dialog")
@@ -87,7 +182,7 @@ describe("HomeScreen", () => {
     await userEvent.click(screen.getByRole("button", { name: "Menu" }))
     const menu = await screen.findByRole("dialog")
     await userEvent.click(within(menu).getByRole("button", { name: "Plan my weekend for me" }))
-    expect(await screen.findByRole("list", { name: "Events by date" })).toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Open Weekend in Lagos" })).toBeInTheDocument()
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument()
   })
 })

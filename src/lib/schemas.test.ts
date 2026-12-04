@@ -68,3 +68,11 @@ describe("schemas reject bad data", () => {
     expect(EventMapPinSchema.safeParse({ ...eventMapPins[0], lat: 200 }).success).toBe(false)
   })
 })
+
+it("keeps email invitations from older plans without treating display names as addresses", () => {
+  const plan = PlanSummarySchema.parse({
+    ...planExamples[0],
+    collaborators: [{ name: "Previously@Example.com" }, { name: "Display name" }, { email: "new@example.com" }],
+  })
+  expect(plan.collaborators).toEqual([{ email: "Previously@Example.com" }, { email: "new@example.com" }])
+})

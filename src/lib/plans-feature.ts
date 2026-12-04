@@ -1,2 +1,2 @@
-/** Keep the Plans experience disabled while the current design is under review. */
-export const PLANS_ENABLED = false
+/** The Plans tab and plan results are on. Set to false to hide them again. */
+export const PLANS_ENABLED = true

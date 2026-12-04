@@ -11,8 +11,8 @@ import { useTypewriterPlaceholder } from "./use-typewriter-placeholder"
  * Chat composer. A single flat white card docked at the bottom of the screen, with the send button
  * inside it at the right.
  *
- * Shape: the field starts 42px tall on a phone and 56px from `sm` up, with the standard 4px corners (not a pill),
- * and grows with the text. A soft shadow lifts it off a light page. The send button is 32px (40px from `sm`), inset 5px (8px from `sm`) from the field edges with the same
+ * Shape: the field starts 48px tall on a phone and 56px from `sm` up, with the standard 4px corners (not a pill),
+ * and grows with the text. A soft shadow lifts it off a light page. The send button is 40px, inset 4px (8px from `sm`) from the field edges with the same
  * corners, and it uses translucent gray when disabled.
  * Type: 16px (text-body-lg), which is also the size iOS needs to not zoom the page on focus.
  * Keys: Enter sends, Shift+Enter adds a line. Enter while an IME is composing never sends.
@@ -71,13 +71,20 @@ export function Composer({
   const phrases = React.useMemo(() => (placeholder ? [placeholder] : placeholders), [placeholder, placeholders])
   const typing = useTypewriterPlaceholder(phrases, !focused && value.length === 0 && !disabled && !reducedMotion)
 
-  // Grow with the content, up to MAX_FIELD_HEIGHT.
-  React.useLayoutEffect(() => {
+  // Grow with the content, up to MAX_FIELD_HEIGHT. An empty field keeps no inline height, so the CSS
+  // minimum (48px on a phone, 56px from sm up) decides; and the height is measured again when the window
+  // is resized, because the padding changes at sm and a height measured at the old size would hang the text.
+  const fit = React.useCallback(() => {
     const el = fieldRef.current
     if (!el) return
-    el.style.height = "auto"
-    if (el.scrollHeight > 0) el.style.height = `${Math.min(el.scrollHeight, MAX_FIELD_HEIGHT)}px`
-  }, [value])
+    el.style.height = ""
+    if (el.value && el.scrollHeight > 0) el.style.height = `${Math.min(el.scrollHeight, MAX_FIELD_HEIGHT)}px`
+  }, [])
+  React.useLayoutEffect(fit, [fit, value])
+  React.useEffect(() => {
+    window.addEventListener("resize", fit)
+    return () => window.removeEventListener("resize", fit)
+  }, [fit])
 
   function submit() {
     if (busy) {
@@ -109,7 +116,7 @@ export function Composer({
       className={cn("flex items-end gap-2 px-2 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:px-3", className)}
     >
       {leading}
-      <div className="group/composer flex min-h-[42px] min-w-0 flex-1 items-end gap-1 rounded-lg bg-card shadow-sm sm:min-h-14">
+      <div className="group/composer flex min-h-12 min-w-0 flex-1 items-end gap-1 rounded-lg bg-card shadow-sm sm:min-h-14">
         <textarea
           ref={fieldRef}
           value={value}
@@ -126,7 +133,7 @@ export function Composer({
           autoComplete="off"
           autoCapitalize="sentences"
           className={cn(
-            "max-h-[120px] min-h-[42px] min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-[9px] pr-2 pl-3 text-body-lg text-foreground outline-none [scrollbar-width:none] placeholder:text-g200 disabled:cursor-not-allowed sm:min-h-14 sm:py-4 sm:pl-4 [&::-webkit-scrollbar]:hidden",
+            "max-h-[120px] min-h-12 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent py-3 pr-2 pl-3 text-body-lg text-foreground outline-none [scrollbar-width:none] placeholder:text-g200 disabled:cursor-not-allowed sm:min-h-14 sm:py-4 sm:pl-4 [&::-webkit-scrollbar]:hidden",
           )}
         />
         <Button
@@ -134,7 +141,7 @@ export function Composer({
           size="icon"
           aria-label={busy ? "Stop" : "Send"}
           disabled={sendDisabled}
-          className="mr-[5px] mb-[5px] size-8 shrink-0 rounded-lg sm:mr-2 sm:mb-2 sm:size-10 focus-visible:ring-1 focus-visible:ring-ring disabled:bg-foreground/15 disabled:text-foreground/40 disabled:opacity-100"
+          className="mr-1 mb-1 shrink-0 rounded-lg sm:mr-2 sm:mb-2 focus-visible:ring-1 focus-visible:ring-ring disabled:bg-foreground/15 disabled:text-foreground/40 disabled:opacity-100"
         >
           {busy ? <StopIcon weight="fill" /> : <ArrowUpIcon />}
         </Button>

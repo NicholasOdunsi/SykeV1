@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu"
 import { CaretDown, UsersThree } from "@phosphor-icons/react"
-import { menuItemClass, menuPopupClass } from "@/components/home/menu-styles"
+import { menuItemClass, menuPopupClass } from "@/components/ui/menu-styles"
 
 /**
  * "Find plans": a pill centred at the bottom of the empty home screen, with a down arrow, inverted against the

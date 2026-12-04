@@ -4,9 +4,10 @@ import { useState, type ComponentProps } from "react"
 import { CalendarHeart } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 
-type SaveToPlanButtonProps = Omit<ComponentProps<typeof Button>, "onClick" | "aria-pressed" | "aria-label" | "children"> & {
+type SaveToPlanButtonProps = Omit<ComponentProps<typeof Button>, "aria-pressed" | "aria-label" | "children"> & {
   /** What's being saved, for the accessible name: "Save {label} to plan". */
   label: string
+  actionLabel?: string
   /** Controlled state. Leave out and the button keeps its own. */
   saved?: boolean
   onSavedChange?: (saved: boolean) => void
@@ -19,8 +20,10 @@ type SaveToPlanButtonProps = Omit<ComponentProps<typeof Button>, "onClick" | "ar
  */
 export function SaveToPlanButton({
   label,
+  actionLabel,
   saved: savedProp,
   onSavedChange,
+  onClick,
   iconClassName,
   variant = "ghost",
   size = "icon-sm",
@@ -34,11 +37,12 @@ export function SaveToPlanButton({
       type="button"
       variant={variant}
       size={size}
-      aria-label={`Save ${label} to plan`}
-      aria-pressed={saved}
-      onClick={() => {
-        setSavedState(!saved)
+      aria-label={actionLabel ?? `Save ${label} to plan`}
+      aria-pressed={props["aria-haspopup"] === "dialog" ? undefined : saved}
+      onClick={(event) => {
+        if (savedProp === undefined) setSavedState(!saved)
         onSavedChange?.(!saved)
+        onClick?.(event)
       }}
       {...props}
     >
