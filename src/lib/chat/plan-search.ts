@@ -25,7 +25,7 @@ function words(text: string) {
 
 function matches(plan: PlanSummary | PlanDiscovery, terms: readonly string[]) {
   const eventWords = plan.events?.flatMap((event) => [event.title, event.venue]) ?? []
-  const people = plan.collaborators?.map((person) => person.name) ?? []
+  const people = plan.collaborators?.map((person) => person.email.split("@")[0]) ?? []
   const extra = "creator" in plan ? [plan.creator, plan.description] : []
   const hasFreeEvent = plan.events?.some((event) => event.priceLabel.toLowerCase() === "free")
   const haystack = new Set(words([plan.name, plan.category, ...people, ...eventWords, ...extra, hasFreeEvent ? "free" : ""].join(" ")))

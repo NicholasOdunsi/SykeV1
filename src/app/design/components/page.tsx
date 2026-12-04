@@ -6,10 +6,13 @@ import { EventDirections } from "@/components/maps/event-directions"
 import { EventComparison } from "@/components/events/event-comparison"
 import { EventTicketTypes } from "@/components/events/event-ticket-types"
 import { EventRideOptions } from "@/components/events/event-ride-options"
-import { EventLineup } from "@/components/events/event-lineup"
+import { EventLineupResult } from "@/components/events/event-lineup-result"
+import { EventSourcesResult } from "@/components/events/event-sources-result"
 import { EventMap } from "@/components/maps/event-map"
 import { ArtistSearchResult } from "@/components/events/artist-search-result"
 import { MultipleEventResults } from "@/components/events/multiple-event-results"
+import { ChatPlanDemo } from "@/components/design/chat-plan-demo"
+import { NewPlanDemo } from "@/components/design/new-plan-demo"
 import { PlanCard } from "@/components/events/plan-card"
 import { SingleEventResult } from "@/components/events/single-event-result"
 import { SykeReply } from "@/components/chat/syke-reply"
@@ -20,10 +23,10 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { davidoExample } from "@/lib/mocks/artists"
 import { eventComparisonExample } from "@/lib/mocks/comparison"
-import { planExamples, weekendPlanExample } from "@/lib/mocks/plans"
+import { discoverPlanExamples, planExamples, weekendPlanExample } from "@/lib/mocks/plans"
 import { PLANS_ENABLED } from "@/lib/plans-feature"
 import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
-import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventMapPins, eventRideOptions, sykeReplyExample } from "@/lib/mocks/events"
+import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventLineupExample, eventMapPins, eventRideOptions, eventSourcesExample, sykeReplyExample } from "@/lib/mocks/events"
 
 export const metadata: Metadata = { title: "Components" }
 
@@ -112,15 +115,37 @@ export default function ComponentsPage() {
           <MultipleEventResults groups={eventGroups} />
         </Block>
 
-        {PLANS_ENABLED && <Block id="plan-card" title="Plan card">
-          <PlanCard plan={planExamples[0]} />
-          <PlanCard plan={weekendPlanExample} />
+        {PLANS_ENABLED && <Block id="plan-card" title="Plan card" note="Save a suggested plan to your plans, or open its timeline with View plan.">
+          <ChatPlanDemo plan={weekendPlanExample} />
+          <ChatPlanDemo plan={planExamples[0]} initiallySaved />
         </Block>}
 
-        <Block title="Event lineup" note="Announced artists, on its own or inside the event details.">
-          <div className="w-full max-w-chat-result">
-            <EventLineup lineup={eventExample.details.lineup} />
+        {PLANS_ENABLED && <Block id="new-plan" title="New plan dialog" note="A name, a colour, public or private, and who to invite. It is a bottom sheet on a phone and a centred dialog from sm up. Try it: the plan you make shows below.">
+          <NewPlanDemo />
+        </Block>}
+
+        {PLANS_ENABLED && <Block id="plan-frame" title="Plan frame" note="A plan by someone else in the Plans tab: three posters in one frame, then its name, its curator and its number of events. Tap one to open it.">
+          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {discoverPlanExamples.map((plan) => <PlanCard key={plan.id} plan={plan} variant="frame" className="max-w-none" />)}
+            <PlanCard plan={{ ...discoverPlanExamples[1], name: "Big nights at Detty Village and everything after, all the way into the new year" }} variant="frame" className="max-w-none" />
+            <PlanCard plan={planExamples[2]} variant="frame" className="max-w-none" />
           </div>
+        </Block>}
+
+        {PLANS_ENABLED && <Block id="plan-cover" title="Plan cover" note="How your own plans show in the Plans tab, as a carousel: the name, how many events and which days, and its event posters fanned out, on a tint from the plan’s category. An event with no poster gets a generated tile. Tap one to open it.">
+          <div className="grid w-full gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {planExamples.map((plan) => <PlanCard key={plan.id} plan={plan} variant="banner" />)}
+            {discoverPlanExamples.map((plan) => <PlanCard key={plan.id} plan={plan} variant="banner" />)}
+            <PlanCard plan={{ ...planExamples[0], name: "Detty December with everyone I met at every single show this year" }} variant="banner" />
+          </div>
+        </Block>}
+
+        <Block id="event-lineup" title="Event lineup">
+          <EventLineupResult result={eventLineupExample} />
+        </Block>
+
+        <Block id="event-sources" title="Event sources">
+          <EventSourcesResult result={eventSourcesExample} />
         </Block>
 
         <Block title="Poster fallback" note="Stands in when an event has no poster. The colour is picked from the title, so each event keeps its own.">

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react"
 import Image from "next/image"
 import { Tag, Ticket } from "@phosphor-icons/react"
-import { SaveToPlanButton } from "@/components/events/save-to-plan-button"
+import { EventPlanButton, type EventPlanControls } from "@/components/events/event-plan-button"
 import { buttonVariants } from "@/components/ui/button"
 import type { EventMapPin } from "@/lib/schemas"
 import { cn } from "@/lib/utils"
@@ -15,10 +15,12 @@ type ItemProps = {
   active: boolean
   onSelect: (title: string) => void
   scrollInline?: boolean
+  planControls?: EventPlanControls
 }
 
-function EventMapItem({ pin, active, onSelect, scrollInline }: ItemProps) {
+function EventMapItem({ pin, active, onSelect, scrollInline, planControls }: ItemProps) {
   const ref = useRef<HTMLLIElement>(null)
+  const artwork = useRef<HTMLImageElement>(null)
 
   // Keep the selected event in view when it was chosen from the map.
   useEffect(() => {
@@ -39,7 +41,7 @@ function EventMapItem({ pin, active, onSelect, scrollInline }: ItemProps) {
         onClick={() => onSelect(pin.title)}
         className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-start outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <Image src={pin.posterSrc} alt="" width={64} height={64} className="size-14 shrink-0 rounded-lg object-cover md:size-16" />
+        <Image ref={artwork} src={pin.posterSrc} alt="" width={64} height={64} className="size-14 shrink-0 rounded-lg object-cover md:size-16" />
         <span className="min-w-0 flex-1">
           <span title={pin.title} className="block truncate text-body-lg-bold">{pin.title}</span>
           <span title={pin.venue} className="block truncate text-body text-muted-foreground">{pin.venue}</span>
@@ -54,7 +56,7 @@ function EventMapItem({ pin, active, onSelect, scrollInline }: ItemProps) {
         <a href={pin.ticketHref} aria-label={`Tickets for ${pin.title}`} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
           <Ticket aria-hidden="true" />
         </a>
-        <SaveToPlanButton label={pin.title} />
+        <EventPlanButton event={pin} controls={planControls} artwork={artwork} />
       </div>
     </li>
   )
@@ -64,10 +66,11 @@ type ListProps = {
   pins: readonly EventMapPin[]
   activeTitle: string | null
   onSelect: (title: string) => void
+  planControls?: EventPlanControls
 }
 
 /** Desktop: every event on the map, listed in a floating panel beside it. */
-export function EventMapPanel({ pins, activeTitle, onSelect }: ListProps) {
+export function EventMapPanel({ pins, activeTitle, onSelect, planControls }: ListProps) {
   return (
     <aside
       aria-label="Events on the map"
@@ -76,7 +79,7 @@ export function EventMapPanel({ pins, activeTitle, onSelect }: ListProps) {
       <h3 className="border-b border-border px-4 py-3 text-title-body">{pins.length} {pins.length === 1 ? "Event" : "Events"}</h3>
       <ul className="space-y-1 overflow-y-auto p-2">
         {pins.map((pin) => (
-          <EventMapItem key={pin.title} pin={pin} active={pin.title === activeTitle} onSelect={onSelect} />
+          <EventMapItem key={pin.title} pin={pin} active={pin.title === activeTitle} onSelect={onSelect} planControls={planControls} />
         ))}
       </ul>
     </aside>
@@ -84,7 +87,7 @@ export function EventMapPanel({ pins, activeTitle, onSelect }: ListProps) {
 }
 
 /** Mobile: a footer strip of cards that scrolls sideways and snaps to each one. */
-export function EventMapCards({ pins, activeTitle, onSelect }: ListProps) {
+export function EventMapCards({ pins, activeTitle, onSelect, planControls }: ListProps) {
   return (
     <div
       role="group"
@@ -93,7 +96,7 @@ export function EventMapCards({ pins, activeTitle, onSelect }: ListProps) {
     >
       {pins.map((pin) => (
         <ul key={pin.title} className="w-[min(85vw,22rem)] shrink-0 snap-center rounded-lg bg-background shadow-xl">
-          <EventMapItem pin={pin} active={pin.title === activeTitle} onSelect={onSelect} scrollInline />
+          <EventMapItem pin={pin} active={pin.title === activeTitle} onSelect={onSelect} scrollInline planControls={planControls} />
         </ul>
       ))}
     </div>

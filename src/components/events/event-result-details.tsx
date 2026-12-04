@@ -59,7 +59,7 @@ export function EventResultDetails({ event }: { event: EventResult }) {
               )}
               {entry && (
                 <p className={cn("flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xs text-muted-foreground", (summary || days.length > 0) && "mt-3")}>
-                  {entry.badge && <strong className="rounded-full bg-muted px-1.5 text-foreground">{entry.badge}</strong>}
+                  {entry.badge && <strong className="rounded-lg bg-muted px-1.5 text-foreground">{entry.badge}</strong>}
                   <span className="min-w-0">{entry.description}</span>
                 </p>
               )}

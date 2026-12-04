@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import dynamic from "next/dynamic"
+import type { EventPlanControls } from "@/components/events/event-plan-button"
 import { EventMapCards, EventMapPanel } from "@/components/maps/event-map-list"
 import { MapFrame } from "@/components/maps/map-frame"
 import type { EventMapPin } from "@/lib/schemas"
@@ -12,7 +13,12 @@ const EventMapCanvas = dynamic(() => import("@/components/maps/event-map-canvas"
   loading: () => <div className="size-full bg-g30" />,
 })
 
-export function EventMap({ pins, label = "Events map" }: { pins: readonly EventMapPin[]; label?: string }) {
+/** Shows an interactive event map with save actions on its expanded event cards. */
+export function EventMap({ pins, label = "Events map", planControls }: {
+  pins: readonly EventMapPin[]
+  label?: string
+  planControls?: EventPlanControls
+}) {
   const [activeTitle, setActiveTitle] = useState<string | null>(null)
 
   if (pins.length === 0) return null
@@ -27,8 +33,8 @@ export function EventMap({ pins, label = "Events map" }: { pins: readonly EventM
       overlay={(expanded) =>
         expanded && (
           <>
-            <EventMapPanel pins={pins} activeTitle={activeTitle} onSelect={setActiveTitle} />
-            <EventMapCards pins={pins} activeTitle={activeTitle} onSelect={setActiveTitle} />
+            <EventMapPanel pins={pins} activeTitle={activeTitle} onSelect={setActiveTitle} planControls={planControls} />
+            <EventMapCards pins={pins} activeTitle={activeTitle} onSelect={setActiveTitle} planControls={planControls} />
           </>
         )
       }

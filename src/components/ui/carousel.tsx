@@ -225,6 +225,41 @@ function CarouselNext({
   )
 }
 
+/** One dot per snap, the current one stretched into a pill. Hidden when everything fits and there is nothing to swipe. */
+function CarouselDots({ className, ...props }: React.ComponentProps<"div">) {
+  const { api } = useCarousel()
+  const subscribe = React.useCallback(
+    (onChange: () => void) => {
+      if (!api) return () => {}
+      api.on("select", onChange).on("reInit", onChange)
+      return () => {
+        api.off("select", onChange).off("reInit", onChange)
+      }
+    },
+    [api]
+  )
+  const count = React.useSyncExternalStore(subscribe, () => api?.scrollSnapList().length ?? 0, () => 0)
+  const selected = React.useSyncExternalStore(subscribe, () => api?.selectedScrollSnap() ?? 0, () => 0)
+  if (count < 2) return null
+
+  return (
+    <div data-slot="carousel-dots" className={cn("mt-1 flex justify-center", className)} {...props}>
+      {Array.from({ length: count }, (_, index) => (
+        <button
+          key={index}
+          type="button"
+          aria-label={`Go to slide ${index + 1}`}
+          aria-current={index === selected}
+          onClick={() => api?.scrollTo(index)}
+          className="group grid size-5 cursor-pointer place-items-center outline-none"
+        >
+          <span className="size-1.5 rounded-full bg-border transition-[scale,background-color] duration-200 ease-(--ease-out) group-aria-[current=true]:scale-x-[2.4] group-aria-[current=true]:bg-foreground group-focus-visible:ring-2 group-focus-visible:ring-ring" />
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export {
   type CarouselApi,
   Carousel,
@@ -232,5 +267,6 @@ export {
   CarouselItem,
   CarouselPrevious,
   CarouselNext,
+  CarouselDots,
   useCarousel,
 }

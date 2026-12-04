@@ -8,12 +8,17 @@ const signal = () => new AbortController().signal
 
 describe("pickScenario", () => {
   it.each([
-    ["Plan my weekend for me", "list"],
-    ["Generate a plan for me for this weekend", "list"],
+    ["Plan my weekend for me", "weekend-plan"],
+    ["Generate a plan for me for this weekend", "weekend-plan"],
     ["What's on this weekend?", "list"],
     ["See events around me", "map"],
     ["Curate events with my friends", "comparison"],
     ["compare Dance Èkó and Èkó Groove", "comparison"],
+    ["Who’s performing at Dance Èkó 2026?", "lineup"],
+    ["What’s the line-up for Dance Èkó this December?", "lineup"],
+    ["Where can I verify the Dance Èkó lineup and entry rules?", "sources"],
+    ["What are the sources for those ticket prices?", "sources"],
+    ["Tell me about Dance Èkó 2026.", "fallback"],
     ["Show me Davido's concerts", "artist"],
     ["How much are tickets for Wizkid?", "tickets"],
     ["Asake ticket prices", "tickets-asake"],
@@ -35,6 +40,14 @@ describe("pickScenario", () => {
 })
 
 describe("mock engine", () => {
+  it.each([
+    ["Who’s performing at Dance Èkó 2026?", "lineup"],
+    ["Where can I verify the Dance Èkó lineup and entry rules?", "sources"],
+  ])("replies to %s with only the requested result", async (message, expected) => {
+    const parts = await createMockEngine({ thinkingMs: 0 }).respond(message, { signal: signal(), onStatus: vi.fn() })
+    expect(parts.map((part) => part.type)).toEqual([expected])
+  })
+
   it("looks up saved plans and reports when a search has no matches", async () => {
     const hooks = { signal: signal(), onStatus: vi.fn() }
     const engine = createMockEngine({ thinkingMs: 0 })
@@ -50,7 +63,7 @@ describe("mock engine", () => {
     const onStatus = vi.fn()
     const parts = await createMockEngine({ thinkingMs: 0 }).respond("Plan my weekend for me", { signal: signal(), onStatus })
     expect(onStatus.mock.calls.map(([status]) => status)).toEqual(pickScenario("Plan my weekend for me").statuses)
-    expect(parts.map((part) => part.type)).toEqual(["text", "event-list"])
+    expect(parts.map((part) => part.type)).toEqual(["text", "plan"])
   })
 
   it("rejects with an abort error when stopped part way", async () => {

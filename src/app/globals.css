@@ -122,50 +122,6 @@
   mask-composite: intersect;
 }
 
-/* Glass: a translucent, blurred material for floating surfaces (composer, bars, sheets).
-   It only reads over content, so float it above scrolling content, and never stack one glass
-   surface on another. The bright inset line is light catching the edge; the shadow is depth.
-   It follows --background, so it turns dark in dark mode. Falls back to a near-solid surface
-   without backdrop-filter, with reduced transparency, or with increased contrast. */
-@utility glass {
-  background-color: color-mix(in oklab, var(--background) 58%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid color-mix(in oklab, var(--background) 70%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 80%, transparent),
-    0 1px 2px color-mix(in oklab, var(--color-g900) 4%, transparent),
-    0 3px 10px color-mix(in oklab, var(--color-g900) 4%, transparent);
-
-  @supports not (backdrop-filter: blur(1px)) {
-    background-color: color-mix(in oklab, var(--background) 92%, transparent);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-color: color-mix(in oklab, var(--background) 94%, transparent);
-  }
-  @media (prefers-contrast: more) {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    background-color: var(--background);
-    border-color: var(--color-g400);
-  }
-}
-
-.dark .glass {
-  /* A dark grey (G800), not the page colour, so the composer reads as a surface on the near-black page. */
-  background-color: color-mix(in oklab, var(--color-g800) 92%, transparent);
-  border-color: color-mix(in oklab, white 12%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 14%, transparent),
-    0 3px 10px rgb(0 0 0 / 20%);
-
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--color-g800);
-  }
-}
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -201,7 +157,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  /* Every corner is 12px. All steps resolve to the one brand radius, so no component can drift. */
+  /* Every corner is 4px. All steps resolve to the one brand radius, so no component can drift. */
   --radius-sm: var(--radius);
   --radius-md: var(--radius);
   --radius-lg: var(--radius);
@@ -209,8 +165,10 @@
   --radius-2xl: var(--radius);
   --radius-3xl: var(--radius);
   --radius-4xl: var(--radius);
-  /* A card inside a card: 8px, so the inner corners read as nested, not as round as the one around them. */
-  --radius-inner: 8px;
+  /* A card inside a card: the same 4px, so nested corners match. */
+  --radius-inner: var(--radius);
+  /* Dialogs and sheets that slide over the page: 8px, one step softer than what sits on it. */
+  --radius-sheet: 8px;
 }
 
 /* Semantic colors, light. Every value is a palette token. */
@@ -239,7 +197,7 @@
   --chart-3: var(--color-g300);
   --chart-4: var(--color-g500);
   --chart-5: var(--color-g700);
-  --radius: 12px;
+  --radius: 4px;
   --sidebar: var(--color-g10);
   --sidebar-foreground: var(--color-g900);
   --sidebar-primary: var(--color-g900);

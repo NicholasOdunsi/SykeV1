@@ -1,5 +1,7 @@
 import type { ArtistResult } from "@/lib/schemas"
 
+const oriade = "Davido: ORIADÉ The Residency"
+
 export const davidoExample = {
   name: "Davido",
   portraitSrc: "/artists/davido.jpg",
@@ -7,6 +9,7 @@ export const davidoExample = {
   concerts: [
     {
       date: "2026-12-17",
+      title: oriade,
       location: "Lagos, Nigeria",
       venue: "National Theatre",
       priceRange: "₦80,000–₦2,000,000",
@@ -14,6 +17,7 @@ export const davidoExample = {
     },
     {
       date: "2026-12-18",
+      title: oriade,
       location: "Lagos, Nigeria",
       venue: "National Theatre",
       priceRange: "₦80,000–₦2,000,000",
@@ -21,6 +25,7 @@ export const davidoExample = {
     },
     {
       date: "2026-12-19",
+      title: oriade,
       location: "Lagos, Nigeria",
       venue: "National Theatre",
       priceRange: "₦250,000–₦2,000,000",

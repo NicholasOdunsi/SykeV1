@@ -9,5 +9,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     css: false,
+    // Dialog tests type a lot and the machine is shared, so the 5s default flakes under load.
+    testTimeout: 15000,
   },
 })

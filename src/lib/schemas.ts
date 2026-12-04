@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { JOIN_CODE_PATTERN } from "@/lib/plan-code"
 
 /**
  * The data every chat result renders, as zod schemas. This is the contract between whatever finds
@@ -22,14 +23,32 @@ export const EventSourceSchema = z.object({
   label: z.string(),
   href: z.string(),
   iconSrc: z.string().optional(),
+  description: z.string().optional(),
 })
 export type EventSource = z.infer<typeof EventSourceSchema>
+
+const EventSourceLinkSchema = EventSourceSchema.extend({
+  href: z.url({ protocol: /^https?$/ }),
+})
 
 export const LineupArtistSchema = z.object({
   name: z.string(),
   portraitSrc: z.string().optional(),
 })
 export type LineupArtist = z.infer<typeof LineupArtistSchema>
+
+export const EventLineupResultSchema = z.object({
+  eventTitle: z.string(),
+  artists: z.array(LineupArtistSchema),
+})
+export type EventLineupResultData = z.infer<typeof EventLineupResultSchema>
+
+export const EventSourcesResultSchema = z.object({
+  eventTitle: z.string(),
+  summary: z.string().optional(),
+  sources: z.array(EventSourceLinkSchema),
+})
+export type EventSourcesResultData = z.infer<typeof EventSourcesResultSchema>
 
 /* --- One event, in full ---------------------------------------------------------------------- */
 
@@ -45,6 +64,8 @@ export type EventDetails = z.infer<typeof EventDetailsSchema>
 export const EventResultSchema = z.object({
   title: z.string(),
   posterSrc: z.string(),
+  /** The first day of the event, used when saving it to a plan. */
+  date: isoDay.optional(),
   /** Display text: "Dec". */
   month: z.string(),
   /** Display text: "19–20". */
@@ -61,13 +82,21 @@ export type EventResult = z.infer<typeof EventResultSchema>
 
 /* --- Many events (list, calendar, map) ------------------------------------------------------- */
 
+export const PlanContributorEmailSchema = z.string().trim().pipe(z.email())
+
 export const EventListEntrySchema = z.object({
   title: z.string(),
   /** Leave out until the event has real artwork; a plain tile is shown instead. */
   posterSrc: z.string().optional(),
+  /** The artwork's width divided by its height, when it isn't a portrait: a 3:1 banner is `3`. Lets small crops keep the part with the words. */
+  posterAspect: z.number().positive().optional(),
+  /** In a plan with collaborators: the contributor's email, or "You" for the owner. */
+  addedBy: z.union([PlanContributorEmailSchema, z.literal("You")]).optional().catch(undefined),
   venue: z.string(),
   priceLabel: z.string(),
   ticketHref: z.string(),
+  /** The source lists the event but has not supplied a ticket link. */
+  ticketHrefIsListing: z.boolean().optional(),
 })
 export type EventListEntry = z.infer<typeof EventListEntrySchema>
 
@@ -87,6 +116,7 @@ export type EventMapPin = z.infer<typeof EventMapPinSchema>
 
 export const ConcertSchema = z.object({
   date: isoDay,
+  title: z.string().optional(),
   location: z.string(),
   venue: z.string(),
   /** Display text: "₦80,000–₦2,000,000". */
@@ -199,9 +229,17 @@ export type RideOption = z.infer<typeof RideOptionSchema>
 export const PlanCategorySchema = z.enum(["Weekend", "Nightlife", "Day events", "Culture", "Live music"])
 
 const PlanCollaboratorSchema = z.object({
-  name: z.string(),
-  portraitSrc: z.string().optional(),
+  email: PlanContributorEmailSchema,
 })
+export type PlanCollaborator = z.infer<typeof PlanCollaboratorSchema>
+
+// Earlier invitations stored the email in `name`. Old display names cannot be used as emails.
+const StoredPlanCollaboratorSchema = z.preprocess((value) => {
+  if (typeof value === "object" && value !== null && !("email" in value) && "name" in value) {
+    return { email: value.name }
+  }
+  return value
+}, PlanCollaboratorSchema.optional().catch(undefined))
 
 /** A plan can carry its events and collaborators, or just the counts from a list response. */
 export const PlanSummarySchema = z.object({
@@ -210,8 +248,16 @@ export const PlanSummarySchema = z.object({
   memberCount: z.number().int().positive(),
   eventCount: z.number().int().nonnegative(),
   category: PlanCategorySchema.optional(),
+  /** The tint the person picked for the cover, a hex from the poster palette. Wins over the category's tint. */
+  color: z.string().optional(),
+  /** Who can see it. Plans from before this field are treated as private. */
+  visibility: z.enum(["public", "private"]).optional(),
+  /** The code that lets someone join this plan: 8 characters, kept by the owner. Others never see it. */
+  joinCode: z.string().regex(JOIN_CODE_PATTERN).optional(),
   events: z.array(CalendarEventSchema).optional(),
-  collaborators: z.array(PlanCollaboratorSchema).optional(),
+  collaborators: z.array(StoredPlanCollaboratorSchema)
+    .transform((people) => people.filter((person) => person !== undefined))
+    .optional(),
 })
 export type PlanSummary = z.infer<typeof PlanSummarySchema>
 
@@ -233,6 +279,8 @@ export type PlanDiscovery = z.infer<typeof PlanDiscoverySchema>
 export const ChatPartSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("text"), text: z.string() }),
   z.object({ type: z.literal("event"), event: EventResultSchema }),
+  z.object({ type: z.literal("lineup"), ...EventLineupResultSchema.shape }),
+  z.object({ type: z.literal("sources"), ...EventSourcesResultSchema.shape }),
   z.object({ type: z.literal("event-list"), groups: z.array(EventDateGroupSchema) }),
   z.object({ type: z.literal("plan"), plan: PlanSummarySchema }),
   z.object({ type: z.literal("calendar"), month: z.string().regex(/^\d{4}-\d{2}$/, "Expected YYYY-MM"), events: z.array(CalendarEventSchema) }),

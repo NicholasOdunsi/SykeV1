@@ -5,7 +5,7 @@ import { ArrowUpRight, GlobeSimple } from "@phosphor-icons/react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import type { EventSource } from "@/lib/schemas"
 
-const sourcePill = "inline-flex max-w-[170px] cursor-pointer items-center gap-1.5 rounded-full bg-foreground/10 py-1 ps-1 pe-2 text-xs leading-4 text-foreground hover:bg-foreground/15 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring"
+const sourcePill = "inline-flex max-w-[170px] cursor-pointer items-center gap-1.5 rounded-lg bg-foreground/10 py-1 ps-1 pe-2 text-xs leading-4 text-foreground hover:bg-foreground/15 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
 export function EventSources({ sources }: { sources: readonly EventSource[] }) {
   const [first, ...others] = sources

@@ -1,13 +1,16 @@
-import type { CalendarEvent, EventDateGroup, EventDirectionsData, EventMapPin, EventResult, RideOption } from "@/lib/schemas"
+import type { CalendarEvent, EventDateGroup, EventDirectionsData, EventLineupResultData, EventMapPin, EventResult, EventSourcesResultData, RideOption } from "@/lib/schemas"
 
 export const sykeReplyExample = "Here is the event i think you will enjoy the most"
 
 const portraitDirectory = "/events/dance-eko-2026"
 const danceEkoIcon = `${portraitDirectory}/site-icon.png`
+const danceEkoFaqs = { label: "Festival FAQs", href: "https://danceeko.com/faq", iconSrc: danceEkoIcon, description: "Entry rules and festival information" }
+const danceEkoLineup = { label: "Official lineup", href: "https://danceeko.com/#lineup", iconSrc: danceEkoIcon, description: "Announced artists" }
 
 export const eventExample = {
   title: "Dance Èkó 2026",
   posterSrc: "/dance-eko-2026.webp",
+  date: "2026-12-19",
   month: "Dec",
   day: "19–20",
   venue: "Orange Island, Lagos",
@@ -30,11 +33,22 @@ export const eventExample = {
     ],
     entry: { badge: "18+", description: "Valid government ID required" },
     sources: [
-      { label: "Festival FAQs", href: "https://danceeko.com/faq", iconSrc: danceEkoIcon },
-      { label: "Official lineup", href: "https://danceeko.com/#lineup", iconSrc: danceEkoIcon },
+      danceEkoFaqs,
+      danceEkoLineup,
     ],
   },
 } satisfies EventResult
+
+export const eventLineupExample = {
+  eventTitle: eventExample.title,
+  artists: eventExample.details.lineup,
+} satisfies EventLineupResultData
+
+export const eventSourcesExample = {
+  eventTitle: eventExample.title,
+  summary: "Go directly to the festival’s lineup and FAQs.",
+  sources: [danceEkoLineup, danceEkoFaqs],
+} satisfies EventSourcesResultData
 
 export const eventGroups = [
   {
@@ -205,6 +219,8 @@ type Listing = {
   priceLabel?: string
   ticketHref?: string
   posterSrc?: string
+  /** Width ÷ height of the artwork. The Detty December Fest banners are 3:1. */
+  posterAspect?: number
 }
 
 // Lagos, December 2026, from Nairametrics' state calendar (28 Nov), dettyandco.com, notjustok.com
@@ -232,6 +248,7 @@ const decemberListings: readonly Listing[] = [
     venue: dettyVillage,
     priceLabel: "From ₦50,000",
     posterSrc: `${dettyPosters}/grand-opening.webp`,
+    posterAspect: 3,
     ticketHref: `${dettyTickets}/detty-december-festival-grand-opening-event`,
   },
   { title: "YBNL: The Reunion", days: [18], venue: "Oasis Ground, Victoria Island" },
@@ -259,6 +276,7 @@ const decemberListings: readonly Listing[] = [
     days: [21],
     venue: dettyVillage,
     posterSrc: `${dettyPosters}/lauryn-hill.webp`,
+    posterAspect: 3,
     ticketHref: `${dettyTickets}/lauryn-hill-ft-wyclef-jean-yg-marley-zion-marley`,
   },
   { title: "Flytime Fest", days: [22, 23, 24], venue: "Eko Convention Centre, Victoria Island" },
@@ -270,6 +288,7 @@ const decemberListings: readonly Listing[] = [
     days: [24],
     venue: dettyVillage,
     posterSrc: `${dettyPosters}/christmas-eve.webp`,
+    posterAspect: 3,
     ticketHref: `${dettyTickets}/detty-december-festival-christmas-eve-special`,
   },
   { title: "Tungba Christmas", days: [25], venue: dettyVillage, ticketHref: "https://tix.dot360.co/org/livespot/detty-december" },
@@ -280,6 +299,7 @@ const decemberListings: readonly Listing[] = [
     days: [27],
     venue: dettyVillage,
     posterSrc: `${dettyPosters}/summer-walker.png`,
+    posterAspect: 3,
     ticketHref: `${dettyTickets}/detty-december-fest-ft-summer-walker`,
   },
   {
@@ -287,6 +307,7 @@ const decemberListings: readonly Listing[] = [
     days: [28],
     venue: dettyVillage,
     posterSrc: `${dettyPosters}/young-thug.webp`,
+    posterAspect: 3,
     ticketHref: `${dettyTickets}/young-thug`,
   },
   { title: "Laolu Gbenjo: Gratitude Concert 2026", days: [28], venue: "The Podium, Lekki" },
@@ -316,9 +337,11 @@ export const eventCalendarEvents: readonly CalendarEvent[] = [
       date: day(n),
       title: listing.title,
       posterSrc: listing.posterSrc,
+      posterAspect: listing.posterAspect,
       venue: listing.venue,
       priceLabel: listing.priceLabel ?? "Price TBA",
       ticketHref: listing.ticketHref ?? listingSource,
+      ticketHrefIsListing: !listing.ticketHref,
     })),
   ),
 ]

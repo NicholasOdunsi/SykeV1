@@ -6,7 +6,8 @@ import { CaretLeft, Ticket } from "@phosphor-icons/react"
 import { EventPoster } from "@/components/events/event-poster"
 import { PosterFallback } from "@/components/events/poster-fallback"
 import { PriceTag } from "@/components/events/price-tag"
-import { SaveToPlanButton } from "@/components/events/save-to-plan-button"
+import { AddEventToPlanButton, type EventPlanDestinations } from "@/components/events/add-event-to-plan-button"
+import { EventPlanButton, type EventPlanControls } from "@/components/events/event-plan-button"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { animateScroll, cssEase, prefersReducedMotion } from "@/lib/motion"
 import type { CalendarEvent } from "@/lib/schemas"
@@ -167,6 +168,7 @@ function DayCell({
   events,
   lifted,
   onSelect,
+  readOnly,
 }: {
   day: number
   date: string
@@ -174,6 +176,8 @@ function DayCell({
   /** This day's posters are out of the stack, being shown as cards. */
   lifted: boolean
   onSelect: (date: string) => void
+  /** Draw the day without making it tappable. */
+  readOnly: boolean
 }) {
   if (events.length === 0) {
     return (
@@ -187,49 +191,61 @@ function DayCell({
   const stack = artFirst(events).slice(0, 3)
   const label = `${dayFormat.format(new Date(date))}, ${events.length} ${events.length === 1 ? "event" : "events"}`
 
+  const stackAndNumber = (
+    <>
+          {/* Back to front, so the first event ends up on top. */}
+          {[...stack].reverse().map((event, reversed) => {
+            const depth = stack.length - 1 - reversed
+            const lookClasses = cn(
+              "absolute inset-0 size-full rounded-lg border-2 border-background shadow-sm",
+              stackTilt[depth],
+              lifted && "invisible",
+            )
+            return event.posterSrc ? (
+              <Image
+                key={event.title}
+                src={event.posterSrc}
+                alt=""
+                width={96}
+                height={128}
+                className={cn(lookClasses, "object-cover object-[35%_center]")}
+              />
+            ) : (
+              <PosterFallback key={event.title} title={event.title} className={lookClasses} />
+            )
+          })}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 flex items-center justify-center rounded-lg text-body-lg-bold",
+              // Light text needs a scrim over artwork; the fallback colours are light enough for dark text.
+              stack[0].posterSrc ? "bg-black/40 text-white" : "text-black/70",
+            )}
+          >
+            {day}
+          </span>
+    </>
+  )
+
   return (
     <li data-date={date} className="relative aspect-[3/4]">
-      <button
-        type="button"
-        aria-label={label}
-        onClick={() => onSelect(date)}
-        className="group/day absolute inset-0 cursor-pointer rounded-lg outline-none transition-press focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:active:scale-100"
-      >
-        {/* Back to front, so the first event ends up on top. */}
-        {[...stack].reverse().map((event, reversed) => {
-          const depth = stack.length - 1 - reversed
-          const lookClasses = cn(
-            "absolute inset-0 size-full rounded-lg border-2 border-background shadow-sm",
-            stackTilt[depth],
-            lifted && "invisible",
-          )
-          return event.posterSrc ? (
-            <Image
-              key={event.title}
-              src={event.posterSrc}
-              alt=""
-              width={96}
-              height={128}
-              className={cn(lookClasses, "object-cover object-[35%_center]")}
-            />
-          ) : (
-            <PosterFallback key={event.title} title={event.title} className={lookClasses} />
-          )
-        })}
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-0 flex items-center justify-center rounded-lg text-body-lg-bold",
-            // Light text needs a scrim over artwork; the fallback colours are light enough for dark text.
-            stack[0].posterSrc ? "bg-black/40 text-white" : "text-black/70",
-          )}
+      {readOnly ? (
+        <div role="img" aria-label={label} className="absolute inset-0 rounded-lg">
+          {stackAndNumber}
+        </div>
+      ) : (
+        <button
+          type="button"
+          aria-label={label}
+          onClick={() => onSelect(date)}
+          className="group/day absolute inset-0 cursor-pointer rounded-lg outline-none transition-press focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:active:scale-100"
         >
-          {day}
-        </span>
-      </button>
+          {stackAndNumber}
+        </button>
+      )}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute -end-1 -top-1.5 z-10 flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1 text-xs font-bold text-background ring-2 ring-muted"
+        className="pointer-events-none absolute -end-1 -top-1.5 z-10 flex h-5 min-w-5 items-center justify-center rounded-lg bg-foreground px-1 text-xs font-bold text-background ring-2 ring-muted"
       >
         {events.length}
       </span>
@@ -237,11 +253,17 @@ function DayCell({
   )
 }
 
-function DayCard({ event, first }: { event: CalendarEvent; first: boolean }) {
+function DayCard({ event, first, planControls, destinations }: {
+  event: CalendarEvent
+  first: boolean
+  planControls?: EventPlanControls
+  destinations?: EventPlanDestinations
+}) {
+  const artwork = useRef<HTMLDivElement>(null)
   // Same row as the results list: a square poster beside the title, venue and price, sized by the container.
   return (
     <li data-card className="relative grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5">
-      <div data-part="tile" className="relative z-10 size-10 shrink-0 overflow-hidden rounded-lg @[240px]:size-12 @[340px]:size-16">
+      <div ref={artwork} data-part="tile" className="relative z-10 size-10 shrink-0 overflow-hidden rounded-lg @[240px]:size-12 @[340px]:size-16">
         <EventPoster title={event.title} src={event.posterSrc} width={96} height={128} loading="eager" className="size-full object-[35%_center]" />
         {first && event.posterSrc && <span data-part="scrim" aria-hidden="true" className="absolute inset-0 bg-black/40" />}
       </div>
@@ -255,7 +277,9 @@ function DayCard({ event, first }: { event: CalendarEvent; first: boolean }) {
           <a href={event.ticketHref} aria-label={`Tickets for ${event.title}`} className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
             <Ticket aria-hidden="true" />
           </a>
-          <SaveToPlanButton label={event.title} />
+          {destinations && !planControls ? <AddEventToPlanButton event={event} destinations={destinations} /> : (
+            <EventPlanButton event={event} controls={planControls} artwork={artwork} />
+          )}
         </div>
       </div>
     </li>
@@ -270,10 +294,17 @@ function DayCard({ event, first }: { event: CalendarEvent; first: boolean }) {
 export function EventCalendar({
   month,
   events,
+  planControls,
+  destinations,
+  readOnly = false,
 }: {
   /** The month to show, as "YYYY-MM". */
   month: string
   events: readonly CalendarEvent[]
+  /** Just a picture of the month: days don't open. For beside a list that already shows the events. */
+  readOnly?: boolean
+  planControls?: EventPlanControls
+  destinations?: EventPlanDestinations
 }) {
   const [year, monthNumber] = month.split("-").map(Number)
   const first = new Date(Date.UTC(year, monthNumber - 1, 1))
@@ -349,7 +380,10 @@ export function EventCalendar({
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeDay()
+    const onKey = (e: KeyboardEvent) => {
+      const dialog = e.target instanceof HTMLElement ? e.target.closest('[role="dialog"]') : null
+      if (e.key === "Escape" && !e.defaultPrevented && (!dialog || dialog.contains(frameRef.current))) closeDay()
+    }
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   })
@@ -386,6 +420,7 @@ export function EventCalendar({
                   events={byDate.get(dayDate) ?? []}
                   lifted={dayDate === date}
                   onSelect={openDay}
+                  readOnly={readOnly}
                 />
               )
             })}
@@ -416,7 +451,13 @@ export function EventCalendar({
             </div>
             <ul className="grid gap-4">
               {dayEvents.map((event, index) => (
-                <DayCard key={`${event.title}-${event.ticketHref}`} event={event} first={index === 0} />
+                <DayCard
+                  key={`${event.title}-${event.ticketHref}`}
+                  event={event}
+                  first={index === 0}
+                  planControls={planControls}
+                  destinations={destinations}
+                />
               ))}
             </ul>
           </div>

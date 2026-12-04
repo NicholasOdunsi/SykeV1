@@ -1,6 +1,8 @@
 "use client"
 
 import Image from "next/image"
+import { useRef } from "react"
+import { EventPlanButton, type EventPlanControls } from "@/components/events/event-plan-button"
 import { EventResultDetails } from "@/components/events/event-result-details"
 import { PriceTag } from "@/components/events/price-tag"
 import { SaveToPlanButton } from "@/components/events/save-to-plan-button"
@@ -9,14 +11,18 @@ import type { EventResult } from "@/lib/schemas"
 import { cn } from "@/lib/utils"
 
 /** Shows an event’s poster, essentials, ticket action, and expandable details. */
-export function SingleEventResult({ event }: { event: EventResult }) {
+export function SingleEventResult({ event, planControls }: { event: EventResult; planControls?: EventPlanControls }) {
+  const artwork = useRef<HTMLDivElement>(null)
+  const date = event.date ?? event.details?.schedule?.flatMap((day) => day.date ? [day.date] : []).sort()[0]
+  const saveButtonClass = "hover:bg-transparent hover:text-g500 @[360px]:size-14 dark:hover:bg-transparent dark:hover:text-g50"
+
   return (
     <article
       data-slot="single-event-result"
       aria-label={event.title}
       className="@container w-full max-w-chat-result rounded-lg bg-muted p-(--card-inset) [--card-inset:12px]"
     >
-      <div className="relative isolate flex aspect-[532/462] min-h-52 w-full flex-col justify-end overflow-hidden rounded-lg bg-poster-scrim px-3 pb-4 text-g0 @[360px]:min-h-60 @[360px]:px-4 @[360px]:pb-5 @[380px]:px-5">
+      <div ref={artwork} className="relative isolate flex aspect-[532/462] min-h-52 w-full flex-col justify-end overflow-hidden rounded-lg bg-poster-scrim px-3 pb-4 text-g0 @[360px]:min-h-60 @[360px]:px-4 @[360px]:pb-5 @[380px]:px-5">
         <Image src={event.posterSrc} alt="" fill sizes="(max-width: 420px) 100vw, 396px" className="-z-20 object-cover" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-poster-scrim from-15% via-poster-scrim/70 via-35% to-transparent to-65%" />
 
@@ -48,12 +54,25 @@ export function SingleEventResult({ event }: { event: EventResult }) {
         <a href={event.ticketHref} className={cn(buttonVariants({ size: "lg" }), "min-w-0 flex-1 @[360px]:h-14")}>
           Get ticket
         </a>
-        <SaveToPlanButton
-          label={event.title}
-          size="icon-lg"
-          iconClassName="size-6"
-          className="hover:bg-transparent hover:text-g500 @[360px]:size-14 dark:hover:bg-transparent dark:hover:text-g50"
-        />
+        {date ? (
+          <EventPlanButton
+            event={{ title: event.title, date, venue: event.venue, posterSrc: event.posterSrc, priceLabel: `From ${event.price}`, ticketHref: event.ticketHref }}
+            controls={planControls}
+            artwork={artwork}
+            size="icon-lg"
+            iconClassName="size-6"
+            className={saveButtonClass}
+          />
+        ) : (
+          <SaveToPlanButton
+            label={event.title}
+            disabled={Boolean(planControls)}
+            title={planControls ? "Event date not published" : undefined}
+            size="icon-lg"
+            iconClassName="size-6"
+            className={saveButtonClass}
+          />
+        )}
       </div>
       <EventResultDetails event={event} />
     </article>

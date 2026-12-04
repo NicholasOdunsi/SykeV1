@@ -4,12 +4,12 @@ import { useState } from "react"
 import { Popover } from "@base-ui/react/popover"
 import { List } from "@phosphor-icons/react"
 import { MenuPanel, type MenuChat } from "@/components/home/menu-panel"
-import { menuPopupClass } from "@/components/home/menu-styles"
+import { menuPopupClass } from "@/components/ui/menu-styles"
 import { Button } from "@/components/ui/button"
 import { useMediaQuery } from "@/hooks/use-media-query"
 import { cn } from "@/lib/utils"
 
-const menuButton = <Button type="button" variant="ghost" size="icon-lg" aria-label="Menu" className="size-12 rounded-full bg-background shadow-sm hover:bg-background" />
+const menuButton = <Button type="button" variant="ghost" size="icon-lg" aria-label="Menu" className="size-12 rounded-lg bg-background shadow-sm hover:bg-background" />
 
 /** Opens the same compact chat dropdown on phones and desktops. */
 export function HomeMenu({

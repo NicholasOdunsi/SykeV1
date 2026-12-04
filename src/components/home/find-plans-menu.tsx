@@ -2,7 +2,7 @@
 
 import { Menu } from "@base-ui/react/menu"
 import { CaretDown, UsersThree } from "@phosphor-icons/react"
-import { menuItemClass, menuPopupClass } from "@/components/home/menu-styles"
+import { menuItemClass, menuPopupClass } from "@/components/ui/menu-styles"
 
 /**
  * "Find plans": a pill centred at the bottom of the empty home screen, with a down arrow, inverted against the
@@ -16,7 +16,7 @@ export function FindPlansMenu() {
   return (
     <div data-slot="find-plans-anchor" className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom,0px))] z-40 flex justify-center">
       <Menu.Root>
-        <Menu.Trigger className="group/menu pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-full bg-foreground px-5 text-body-bold text-background shadow-md transition-press outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:active:scale-100">
+        <Menu.Trigger className="group/menu pointer-events-auto flex h-11 cursor-pointer items-center gap-2 rounded-lg bg-foreground px-5 text-body-bold text-background shadow-md transition-press outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:active:scale-100">
           Find plans
           <CaretDown
             size={16}
