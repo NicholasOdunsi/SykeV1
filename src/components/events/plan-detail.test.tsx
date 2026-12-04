@@ -4,6 +4,11 @@ import { describe, expect, it, vi } from "vitest"
 import { discoverPlanExamples, planExamples } from "@/lib/mocks/plans"
 import { PlanCard } from "./plan-card"
 
+vi.mock("@/lib/plan-share-image", () => ({
+  renderPlanShareImage: vi.fn(async (_plan, _events, page: number) =>
+    new File(["poster"], `itinerary-${page + 1}.png`, { type: "image/png" })),
+}))
+
 async function open(name: string) {
   await userEvent.click(screen.getByRole("button", { name: `Open ${name}` }))
   return screen.findByRole("heading", { name })
@@ -39,20 +44,30 @@ describe("an opened plan", () => {
     expect(onRemix.mock.calls[0][0]).toMatchObject({ name: "My take", eventCount: plan.eventCount, events: plan.events })
   })
 
-  it("offers a copyable plan summary when native sharing is unavailable", async () => {
+  it("previews both ticket posters and downloads the active one", async () => {
     const user = userEvent.setup()
     const plan = planExamples[0]
-    render(<PlanCard plan={plan} onRemove={vi.fn()} />)
-    await open(plan.name)
-
-    await user.click(screen.getByRole("button", { name: "Share plan" }))
-    const share = within(await screen.findByRole("dialog", { name: "Share plan" }))
-    await user.click(share.getByRole("button", { name: "Copy summary" }))
-    expect(await share.findByText("Plan summary copied.")).toBeVisible()
-    const summary = await navigator.clipboard.readText()
-    expect(summary).toContain(plan.name)
-    expect(summary).toContain("House Arrest")
-    expect(summary).not.toContain("zainab@example.com")
+    const first = { ...plan.events[0], date: "2026-12-01", title: "First event" }
+    const last = { ...first, date: "2026-12-31", title: "Last event" }
+    const events = [last, ...plan.events, first]
+    const createUrl = vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:poster")
+    const revokeUrl = vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {})
+    try {
+      render(<PlanCard plan={{ ...plan, events, eventCount: events.length }} onRemove={vi.fn()} />)
+      await open(plan.name)
+      await user.click(screen.getByRole("button", { name: "Share plan" }))
+      const share = within(await screen.findByRole("dialog", { name: "Share plan" }))
+      expect(await share.findByRole("img", { name: /First event/ })).toBeVisible()
+      expect(share.getByText("1 of 2")).toBeVisible()
+      await user.click(share.getByRole("button", { name: "Next poster" }))
+      expect(share.getByRole("img", { name: /Last event/ })).toBeVisible()
+      expect(share.getByRole("link", { name: "Download this image" })).toHaveAttribute("download", "itinerary-2.png")
+      await user.click(share.getByRole("button", { name: "Close share" }))
+      expect(revokeUrl).toHaveBeenCalledTimes(2)
+    } finally {
+      createUrl.mockRestore()
+      revokeUrl.mockRestore()
+    }
   })
 
   it("links to tickets and adds an event to another plan with its date", async () => {

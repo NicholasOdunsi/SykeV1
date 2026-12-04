@@ -168,6 +168,7 @@ function DayCell({
   events,
   lifted,
   onSelect,
+  readOnly,
 }: {
   day: number
   date: string
@@ -175,6 +176,8 @@ function DayCell({
   /** This day's posters are out of the stack, being shown as cards. */
   lifted: boolean
   onSelect: (date: string) => void
+  /** Draw the day without making it tappable. */
+  readOnly: boolean
 }) {
   if (events.length === 0) {
     return (
@@ -188,46 +191,58 @@ function DayCell({
   const stack = artFirst(events).slice(0, 3)
   const label = `${dayFormat.format(new Date(date))}, ${events.length} ${events.length === 1 ? "event" : "events"}`
 
+  const stackAndNumber = (
+    <>
+          {/* Back to front, so the first event ends up on top. */}
+          {[...stack].reverse().map((event, reversed) => {
+            const depth = stack.length - 1 - reversed
+            const lookClasses = cn(
+              "absolute inset-0 size-full rounded-lg border-2 border-background shadow-sm",
+              stackTilt[depth],
+              lifted && "invisible",
+            )
+            return event.posterSrc ? (
+              <Image
+                key={event.title}
+                src={event.posterSrc}
+                alt=""
+                width={96}
+                height={128}
+                className={cn(lookClasses, "object-cover object-[35%_center]")}
+              />
+            ) : (
+              <PosterFallback key={event.title} title={event.title} className={lookClasses} />
+            )
+          })}
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 flex items-center justify-center rounded-lg text-body-lg-bold",
+              // Light text needs a scrim over artwork; the fallback colours are light enough for dark text.
+              stack[0].posterSrc ? "bg-black/40 text-white" : "text-black/70",
+            )}
+          >
+            {day}
+          </span>
+    </>
+  )
+
   return (
     <li data-date={date} className="relative aspect-[3/4]">
-      <button
-        type="button"
-        aria-label={label}
-        onClick={() => onSelect(date)}
-        className="group/day absolute inset-0 cursor-pointer rounded-lg outline-none transition-press focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:active:scale-100"
-      >
-        {/* Back to front, so the first event ends up on top. */}
-        {[...stack].reverse().map((event, reversed) => {
-          const depth = stack.length - 1 - reversed
-          const lookClasses = cn(
-            "absolute inset-0 size-full rounded-lg border-2 border-background shadow-sm",
-            stackTilt[depth],
-            lifted && "invisible",
-          )
-          return event.posterSrc ? (
-            <Image
-              key={event.title}
-              src={event.posterSrc}
-              alt=""
-              width={96}
-              height={128}
-              className={cn(lookClasses, "object-cover object-[35%_center]")}
-            />
-          ) : (
-            <PosterFallback key={event.title} title={event.title} className={lookClasses} />
-          )
-        })}
-        <span
-          aria-hidden="true"
-          className={cn(
-            "absolute inset-0 flex items-center justify-center rounded-lg text-body-lg-bold",
-            // Light text needs a scrim over artwork; the fallback colours are light enough for dark text.
-            stack[0].posterSrc ? "bg-black/40 text-white" : "text-black/70",
-          )}
+      {readOnly ? (
+        <div role="img" aria-label={label} className="absolute inset-0 rounded-lg">
+          {stackAndNumber}
+        </div>
+      ) : (
+        <button
+          type="button"
+          aria-label={label}
+          onClick={() => onSelect(date)}
+          className="group/day absolute inset-0 cursor-pointer rounded-lg outline-none transition-press focus-visible:ring-3 focus-visible:ring-ring/50 active:scale-[0.97] motion-reduce:active:scale-100"
         >
-          {day}
-        </span>
-      </button>
+          {stackAndNumber}
+        </button>
+      )}
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -end-1 -top-1.5 z-10 flex h-5 min-w-5 items-center justify-center rounded-lg bg-foreground px-1 text-xs font-bold text-background ring-2 ring-muted"
@@ -281,10 +296,13 @@ export function EventCalendar({
   events,
   planControls,
   destinations,
+  readOnly = false,
 }: {
   /** The month to show, as "YYYY-MM". */
   month: string
   events: readonly CalendarEvent[]
+  /** Just a picture of the month: days don't open. For beside a list that already shows the events. */
+  readOnly?: boolean
   planControls?: EventPlanControls
   destinations?: EventPlanDestinations
 }) {
@@ -402,6 +420,7 @@ export function EventCalendar({
                   events={byDate.get(dayDate) ?? []}
                   lifted={dayDate === date}
                   onSelect={openDay}
+                  readOnly={readOnly}
                 />
               )
             })}

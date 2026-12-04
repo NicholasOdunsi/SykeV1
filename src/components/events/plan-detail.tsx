@@ -117,12 +117,7 @@ export function PlanDetail({ plan, onRemix, onRemove, onInvitedChange, onNewCode
         {month && (
           <aside aria-label="Calendar" className="hidden lg:block">
             <div className="sticky top-20">
-              <EventCalendar
-                month={month}
-                events={events}
-                destinations={destinations}
-                planControls={editablePlan ? { activePlan: editablePlan, onToggle: removeEvent } : undefined}
-              />
+              <EventCalendar month={month} events={events} readOnly />
             </div>
           </aside>
         )}
