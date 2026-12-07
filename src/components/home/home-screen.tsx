@@ -211,6 +211,12 @@ export function HomeScreen({ engine = mockEngine, plans = planExamples, discover
         >
           {empty ? (
             <section aria-label="Welcome" className="mt-auto shrink-0 px-4 pb-3 text-center md:pb-6">
+              {/* The wordmark is a mask filled with the text colour: the SVG's own fill is fixed dark and would vanish in dark mode. */}
+              <span
+                role="img"
+                aria-label="Syke"
+                className="mx-auto mb-2 block aspect-[392/217] w-20 bg-foreground [mask-image:url(/syke-logo.svg)] [mask-repeat:no-repeat] [mask-size:contain]"
+              />
               <h1 className="text-title-subsection font-medium">Find your next event in Nigeria</h1>
             </section>
           ) : (

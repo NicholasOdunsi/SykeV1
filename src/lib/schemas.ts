@@ -269,6 +269,38 @@ export const PlanDiscoverySchema = PlanSummarySchema.extend({
 })
 export type PlanDiscovery = z.infer<typeof PlanDiscoverySchema>
 
+/* --- Event submissions ---------------------------------------------------------------------- */
+
+/** The ways a promoter or fan can hand Syke an event. Several can describe the same event at once. */
+export const SubmissionFormatSchema = z.enum(["image", "text", "csv", "url", "json"])
+export type SubmissionFormat = z.infer<typeof SubmissionFormatSchema>
+
+/** The details of an event a submission can fill in. Values are display text, as the person wrote them. */
+export const SubmissionFieldSchema = z.enum(["title", "date", "time", "venue", "price", "ticketLink", "lineup", "details"])
+export type SubmissionField = z.infer<typeof SubmissionFieldSchema>
+
+export const SubmissionFieldsSchema = z.partialRecord(SubmissionFieldSchema, z.string().min(1))
+export type SubmissionFields = z.infer<typeof SubmissionFieldsSchema>
+
+/** One thing the person added: a file, some pasted text or a link, plus whatever details we could read from it. */
+export const SubmissionItemSchema = z.object({
+  id: z.string(),
+  format: SubmissionFormatSchema,
+  /** File name, link, or the pasted text itself. */
+  name: z.string().min(1),
+  fields: SubmissionFieldsSchema,
+  /** Browser-only address of an image's preview. Never sent anywhere. */
+  previewUrl: z.string().optional(),
+})
+export type SubmissionItem = z.infer<typeof SubmissionItemSchema>
+
+/** What leaves the browser when someone submits: the merged details and the sources they came from. */
+export const EventSubmissionSchema = z.object({
+  fields: SubmissionFieldsSchema,
+  sources: z.array(z.object({ format: SubmissionFormatSchema, name: z.string().min(1) })).min(1),
+})
+export type EventSubmission = z.infer<typeof EventSubmissionSchema>
+
 /* --- A reply, made of parts ------------------------------------------------------------------ */
 
 /**
