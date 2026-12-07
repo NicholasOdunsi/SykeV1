@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { MagnifyingGlass, Plus } from "@phosphor-icons/react"
+import Link from "next/link"
+import { MagnifyingGlass, NotePencil, UploadSimple } from "@phosphor-icons/react"
 import { ThemeToggle } from "@/components/theme/theme-toggle"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -33,8 +34,8 @@ export function MenuPanel({
   return (
     <div data-slot="menu-panel" className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex shrink-0 items-center gap-2">
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg bg-muted px-3 text-muted-foreground focus-within:ring-2 focus-within:ring-ring/50">
-          <MagnifyingGlass size={18} aria-hidden="true" />
+        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg bg-muted px-3 text-muted-foreground dark:bg-background focus-within:ring-2 focus-within:ring-ring/50">
+          <MagnifyingGlass size={16} aria-hidden="true" />
           <input
             type="search"
             value={query}
@@ -45,10 +46,15 @@ export function MenuPanel({
             className="min-w-0 flex-1 bg-transparent text-body-lg text-foreground outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:hidden"
           />
         </label>
-        <Button type="button" variant="outline" size="icon" onClick={onNewChat} aria-label="New chat" title="New chat" className="size-11">
-          <Plus weight="bold" aria-hidden="true" />
+        <Button type="button" variant="ghost" size="icon" onClick={onNewChat} aria-label="New chat" title="New chat" className="size-9">
+          <NotePencil aria-hidden="true" />
         </Button>
       </div>
+
+      <Link href="/submit" className={cn(row, "shrink-0")}>
+        <UploadSimple size={18} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+        <span className="text-body">Submit an event</span>
+      </Link>
 
       <div className="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 [scrollbar-width:thin]">
         {nothing && <p className="px-2.5 py-6 text-center text-body text-muted-foreground">{`Nothing matches “${query.trim()}”.`}</p>}
@@ -91,7 +97,7 @@ export function MenuPanel({
       {appearance && (
         <div className="flex shrink-0 items-center justify-between border-t border-border px-1 pt-3">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Appearance</p>
-          <ThemeToggle />
+          <ThemeToggle className="ring-0" />
         </div>
       )}
     </div>

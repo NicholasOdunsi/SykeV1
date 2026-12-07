@@ -37,7 +37,7 @@ export function HomeMenu({
             <Popover.Popup
               data-slot="home-menu"
               initialFocus={(interaction) => wide || interaction === "keyboard" ? true : false}
-              className={cn(menuPopupClass, "flex max-h-[min(36rem,var(--available-height))] w-[min(22rem,calc(100vw-2rem))] flex-col p-3")}
+              className={cn(menuPopupClass, "border-border/40 flex max-h-[min(36rem,var(--available-height))] w-[min(22rem,calc(100vw-2rem))] flex-col p-3")}
             >
               <Popover.Title className="sr-only">Menu</Popover.Title>
               <MenuPanel
