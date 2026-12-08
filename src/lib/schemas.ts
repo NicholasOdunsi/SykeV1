@@ -301,6 +301,18 @@ export const EventSubmissionSchema = z.object({
 })
 export type EventSubmission = z.infer<typeof EventSubmissionSchema>
 
+/* --- Account --------------------------------------------------------------------------------- */
+
+/** The signed-in person, as the sidebar shows them. */
+export const AccountSchema = z.object({
+  name: z.string().min(1),
+  /** Their Syke plan, shown under the name. Left out when there isn't one. */
+  plan: z.string().min(1).optional(),
+  /** Profile picture; initials stand in without one. */
+  avatarSrc: z.string().optional(),
+})
+export type Account = z.infer<typeof AccountSchema>
+
 /* --- A reply, made of parts ------------------------------------------------------------------ */
 
 /**

@@ -11,8 +11,9 @@ const chats: readonly MenuChat[] = [
 function setup(props: Partial<Parameters<typeof MenuPanel>[0]> = {}) {
   const onNewChat = vi.fn()
   const onSelectChat = vi.fn()
-  render(<MenuPanel chats={chats} activeChatId={1} onNewChat={onNewChat} onSelectChat={onSelectChat} {...props} />)
-  return { onNewChat, onSelectChat }
+  const onClose = vi.fn()
+  render(<MenuPanel chats={chats} activeChatId={1} onNewChat={onNewChat} onSelectChat={onSelectChat} onClose={onClose} {...props} />)
+  return { onNewChat, onSelectChat, onClose }
 }
 
 describe("MenuPanel", () => {
@@ -37,29 +38,17 @@ describe("MenuPanel", () => {
     expect(onSelectChat).toHaveBeenCalledWith(2)
   })
 
-  it("searches chat history by title", async () => {
-    setup()
-    await userEvent.type(screen.getByRole("searchbox", { name: "Search chats" }), "asake")
-    expect(screen.getByRole("button", { name: /Asake tickets/ })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: "Plan my weekend for me" })).not.toBeInTheDocument()
-  })
-
-  it("says when nothing matches", async () => {
-    setup()
-    await userEvent.type(screen.getByRole("searchbox"), "zzz")
-    expect(screen.getByText("Nothing matches “zzz”.")).toBeInTheDocument()
-  })
-
   it("says where chats will show up when there are none", () => {
     setup({ chats: [] })
     expect(screen.getByText("Your chats will show up here.")).toBeInTheDocument()
   })
 
-  it("only has the theme choice when asked", () => {
-    const { unmount } = render(<MenuPanel chats={chats} activeChatId={1} onNewChat={() => {}} onSelectChat={() => {}} />)
-    expect(screen.queryByRole("radiogroup", { name: "Theme" })).not.toBeInTheDocument()
-    unmount()
-    render(<MenuPanel chats={chats} activeChatId={1} onNewChat={() => {}} onSelectChat={() => {}} appearance />)
+  it("has the logo, Submit an event, New chat and the theme choice", async () => {
+    const { onClose } = setup()
+    expect(screen.getByRole("img", { name: "Syke" })).toBeInTheDocument()
+    expect(screen.getByRole("link", { name: "Submit an event" })).toHaveAttribute("href", "/submit")
     expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Close sidebar" }))
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })

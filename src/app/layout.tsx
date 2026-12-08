@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans, DM_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
-import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import "./globals.css";
 
 const dmSans = DM_Sans({
@@ -56,7 +55,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           {children}
-          <ThemeSwitcher />
         </ThemeProvider>
       </body>
     </html>

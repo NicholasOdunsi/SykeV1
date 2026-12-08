@@ -85,6 +85,24 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Success check (submit-success.tsx): the disc settles in, then the tick draws itself.
+     The tick's path uses pathLength="1", so the dash runs from 1 to 0. */
+  --animate-check-disc: check-disc 300ms var(--ease-out) 120ms both;
+  --animate-check-tick: check-tick 320ms var(--ease-out) 300ms both;
+
+  @keyframes check-disc {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+
+  @keyframes check-tick {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
 }
 
 /* Pressable elements: press feedback (160ms, strong ease-out), color changes on the
@@ -198,13 +216,13 @@
   --chart-4: var(--color-g500);
   --chart-5: var(--color-g700);
   --radius: 4px;
-  --sidebar: var(--color-g10);
+  --sidebar: var(--color-g30);
   --sidebar-foreground: var(--color-g900);
   --sidebar-primary: var(--color-g900);
   --sidebar-primary-foreground: var(--color-g0);
-  --sidebar-accent: var(--color-g20);
+  --sidebar-accent: var(--color-g40);
   --sidebar-accent-foreground: var(--color-g900);
-  --sidebar-border: var(--color-g30);
+  --sidebar-border: var(--color-g40);
   --sidebar-ring: var(--color-g400);
 }
 

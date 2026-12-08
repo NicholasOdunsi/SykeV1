@@ -2,7 +2,7 @@ import { ThemeToggle } from "@/components/theme/theme-toggle"
 
 /**
  * The theme control in the bottom-left corner of the window. It only shows from the `lg` width up: below that the
- * composer spans the bottom edge, and the same control is inside the phone menu.
+ * page is narrow. Only the design pages use it: the chat app's sidebar has the same control in its footer.
  */
 export function ThemeSwitcher() {
   return (

@@ -35,10 +35,10 @@ When something isn't covered, copy what the nearest existing file does.
 | Data shape of anything the chat renders | `src/lib/schemas.ts` (zod schema + `z.infer` type) |
 | Chat conversation UI (composer, messages, `MessageParts`, `SykeThinking`) | `src/components/chat/` |
 | Chat engine: reply types, scripted scenarios, mock engine | `src/lib/chat/` |
-| Home screen (`HomeScreen`, `HomeTopBar`, `HomeMenu`, `MenuPanel`, `FindPlansMenu`, `SykeLockup`, `PromptSuggestions`) | `src/components/home/` |
+| Home screen (`HomeScreen`, `AppShell`, `HomeTopBar`, `HomeSidebar`, `MenuPanel`, `FindPlansMenu`, `SykeLockup`, `PromptSuggestions`) | `src/components/home/` |
 | Event result cards and their parts | `src/components/events/` |
 | Maps (`MapFrame`, Mapbox canvases) | `src/components/maps/` |
-| Theme (`ThemeToggle`, and `ThemeSwitcher`, its bottom-left corner placement; the provider is in `src/app/layout.tsx`) | `src/components/theme/` |
+| Theme (`ThemeToggle`, and `ThemeSwitcher`, its bottom-left corner placement on `/design`; the provider is in `src/app/layout.tsx`) | `src/components/theme/` |
 | shadcn primitives (Button, Badge, Avatar…) | `src/components/ui/` |
 | `/design` page helpers | `src/components/design/` |
 | Shared React hooks | `src/hooks/` |
@@ -108,8 +108,8 @@ If you copy the same JSX into a second place, stop and extract a shared componen
   Colour: semantic classes (`bg-muted`, `bg-background`, `text-foreground`, `text-muted-foreground`,
   `border-border`) or the grey scale `g0`–`g900`. Don't add new hex colours or pixel font sizes.
   Everything is documented at `/design`.
-- **Light and dark**: the site follows the device by default; the Light / System / Dark choice is a small
-  control at the bottom-left from the `lg` width up, and inside the menu sheet on a phone. Use semantic colours (`bg-background`, `text-foreground`, `bg-muted`) so a
+- **Light and dark**: the site follows the device by default; the Light / System / Dark choice is in the
+  sidebar's footer (and at the bottom-left of `/design` from the `lg` width up). Use semantic colours (`bg-background`, `text-foreground`, `bg-muted`) so a
   component works in both; a fixed grey (`g500`) or a hard-coded `bg-white` breaks in dark. Check both.
 - **Radius is 4px everywhere**: `rounded-lg` and every other step resolve to it, pills and chips
   included. Dialogs and sheets are the one exception: 8px (`rounded-sheet`). Only avatars, the AI bubble,
@@ -167,7 +167,7 @@ matches above general ones; the last scenario is the fallback. Each part is chec
 **Return a result from an AI tool:** use the schema from `schemas.ts` as the tool's output schema,
 and render the tool part with the matching component. Don't define a second shape for the same data.
 
-**Add a page:** `src/app/<route>/page.tsx`. `/` is the home screen (`src/app/page.tsx` renders `HomeScreen`); the design system lives at `/design`.
+**Add a page:** `src/app/<route>/page.tsx`; put it in `src/app/(app)/` to get the sidebar. `/` is the home screen (`src/app/(app)/page.tsx` renders `HomeScreen`); the design system lives at `/design`.
 
 ## 9. Tests
 

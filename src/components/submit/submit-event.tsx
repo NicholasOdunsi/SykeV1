@@ -1,40 +1,31 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { toast } from "sonner"
-import Link from "next/link"
-import { ArrowLeft } from "@phosphor-icons/react"
-import { EventSummary } from "@/components/submit/event-summary"
 import { FormatTabs } from "@/components/submit/format-tabs"
-import { SubmitActions, type SubmitStatus } from "@/components/submit/submit-actions"
-import { SummarySheet } from "@/components/submit/summary-sheet"
-import { Button, buttonVariants } from "@/components/ui/button"
-import { Toaster } from "@/components/ui/sonner"
+import { SubmitSuccess } from "@/components/submit/submit-success"
+import { Button } from "@/components/ui/button"
 import { useSubmissionDraft } from "@/hooks/use-submission-draft"
 import type { EventSubmission } from "@/lib/schemas"
 import { submitEvent } from "@/lib/submit-event"
 import { mergeSubmission } from "@/lib/submission"
 
+type SubmitStatus = "idle" | "sending" | "error"
+
 /**
  * The submit-an-event screen. People add one event in as many formats as they have (posters, text, a CSV, a
- * link, JSON) and watch them merge into one listing. Wide screens keep "your event so far" beside the form;
- * phones dock it as a bar that opens a sheet. A submit clears the form and says so in a toast. Submitting is stubbed until there is a backend (`submitEvent`).
+ * link, JSON) and send it with one button; a thank-you opens once it's received. Details that disagree
+ * across sources are left for review rather than asked about here. Submitting is stubbed until there is a
+ * backend (`submitEvent`).
  */
 export function SubmitEvent() {
   const draft = useSubmissionDraft()
-  const { items, choices, errors } = draft
+  const { items, errors } = draft
   const [status, setStatus] = useState<SubmitStatus>("idle")
-  const [sheetOpen, setSheetOpen] = useState(false)
+  const [thanksOpen, setThanksOpen] = useState(false)
   // Bumped after a submit so the tabs remount on Images, like a fresh page.
   const [round, setRound] = useState(0)
-  const fields = useMemo(() => mergeSubmission(items, choices), [items, choices])
-
-  const open = fields.filter((f) => f.conflict).length
-  const filled = fields.filter((f) => f.picked !== undefined).length
-  const canSubmit = items.length > 0 && open === 0
-  const note = open > 0 ? `Resolve ${open} conflict${open > 1 ? "s" : ""} to submit` : items.length > 0 ? "Missing details can be added later" : "Add at least one format"
-  const title = fields.find((f) => f.key === "title")?.picked ?? "Nothing yet"
-  const formats = new Set(items.map((item) => item.format)).size
+  const fields = useMemo(() => mergeSubmission(items, {}), [items])
+  const canSubmit = items.length > 0 && status !== "sending"
 
   async function submit() {
     const submission: EventSubmission = {
@@ -45,55 +36,39 @@ export function SubmitEvent() {
     try {
       await submitEvent(submission)
       draft.reset()
-      setSheetOpen(false)
       setRound((n) => n + 1)
       setStatus("idle")
       window.scrollTo({ top: 0 })
-      toast.success("Event received", { description: "It's on its way to indexing." })
+      setThanksOpen(true)
     } catch {
       setStatus("error")
     }
   }
 
-
-  const actions = <SubmitActions note={note} canSubmit={canSubmit} status={status} onSubmit={submit} />
-  const summary = <EventSummary fields={fields} items={items} onChoose={draft.choose} />
-
   return (
-    <main className="mx-auto w-full max-w-295 px-4 pt-3 pb-32 sm:px-8 lg:pb-16">
-      <header className="flex items-center gap-2 pb-6">
-        <Link href="/" aria-label="Back to Syke" className={buttonVariants({ variant: "ghost", size: "icon", className: "-ms-2" })}>
-          <ArrowLeft aria-hidden="true" />
-        </Link>
-        <span className="text-body-lg-bold">Syke</span>
-      </header>
-      <h1 className="text-title-subsection sm:text-title-screen">Submit your event</h1>
-      <p className="mt-1 max-w-prose text-body text-muted-foreground sm:text-body-lg">
-        Add a poster, caption, link, CSV or JSON for your event.
-      </p>
-      <div className="mt-6 grid items-start gap-9 lg:grid-cols-[minmax(0,1fr)_27.5rem]">
-        <FormatTabs key={round} items={items} errors={errors} actions={draft} />
-        <aside aria-label="Your event so far" className="sticky top-4 hidden rounded-lg bg-muted p-5 lg:block">
-          {summary}
-          <div className="mt-3">{actions}</div>
-        </aside>
-      </div>
-      <Toaster position="top-center" />
-      <SummarySheet
-        open={sheetOpen}
-        onOpenChange={setSheetOpen}
-        title={title}
-        subtitle={items.length === 0 ? "Add a format to begin" : `${formats} format${formats > 1 ? "s" : ""} · ${filled} of ${fields.length}`}
-        needsChoice={open > 0}
-        submit={
-          <Button type="button" disabled={!canSubmit || status === "sending"} onClick={submit} className="h-11 shrink-0">
-            Submit
+    // Moves over with the sidebar (AppShell's --sidebar-w). The top padding clears the sidebar's menu button.
+    <div className="lg:ps-(--sidebar-w) motion-safe:transition-[padding-inline-start] motion-safe:duration-300 motion-safe:ease-(--ease-drawer)">
+      <main className="mx-auto w-full max-w-180 px-4 pt-20 pb-28 sm:px-8 sm:pb-16 lg:pt-12">
+        <h1 className="text-title-subsection sm:text-title-screen">Submit your event</h1>
+        <p className="mt-1 max-w-prose text-body text-muted-foreground sm:text-body-lg">
+          Add a poster, caption, link, CSV or JSON for your event.
+        </p>
+        <div className="mt-6">
+          <FormatTabs key={round} items={items} errors={errors} actions={draft} />
+        </div>
+        {/* Docked to the bottom on phones so Submit stays in reach under a long list; inline from sm up. */}
+        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-end gap-3 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] sm:static sm:mt-6 sm:border-0 sm:bg-transparent sm:p-0">
+          {status === "error" && (
+            <p role="alert" className="min-w-0 flex-1 text-body text-muted-foreground sm:flex-none">
+              Couldn&apos;t submit. Try again.
+            </p>
+          )}
+          <Button type="button" size="lg" disabled={!canSubmit} onClick={submit}>
+            Submit event
           </Button>
-        }
-      >
-        {summary}
-        <div className="mt-3">{actions}</div>
-      </SummarySheet>
-    </main>
+        </div>
+        <SubmitSuccess open={thanksOpen} onOpenChange={setThanksOpen} />
+      </main>
+    </div>
   )
 }

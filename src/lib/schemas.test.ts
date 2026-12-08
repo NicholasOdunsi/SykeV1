@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
+import { accountExample, accountLongName } from "@/lib/mocks/account"
 import { davidoExample } from "@/lib/mocks/artists"
 import { eventComparisonExample } from "@/lib/mocks/comparison"
 import { eventCalendarEvents, eventDirections, eventExample, eventGroups, eventLineupExample, eventMapPins, eventRideOptions, eventSourcesExample } from "@/lib/mocks/events"
 import { discoverPlanExamples, planExamples, weekendPlanExample } from "@/lib/mocks/plans"
 import { ticketTypesExample, ticketTypesLong, ticketTypesPending, ticketTypesSingle } from "@/lib/mocks/tickets"
 import {
+  AccountSchema,
   ArtistResultSchema,
   CalendarEventSchema,
   EventComparisonSchema,
@@ -24,6 +26,8 @@ import {
 // describe what the components really take.
 describe("schemas accept the mock data", () => {
   it.each([
+    ["account", AccountSchema, accountExample],
+    ["account with a long name", AccountSchema, accountLongName],
     ["event", EventResultSchema, eventExample],
     ["lineup reply", EventLineupResultSchema, eventLineupExample],
     ["sources reply", EventSourcesResultSchema, eventSourcesExample],
