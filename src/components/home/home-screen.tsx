@@ -9,16 +9,13 @@ import { MessageParts } from "@/components/chat/message-parts"
 import { SykeThinking } from "@/components/chat/syke-thinking"
 import { UserMessage } from "@/components/chat/user-message"
 import type { EventPlanControls } from "@/components/events/event-plan-button"
-import { HomeMenu } from "@/components/home/home-menu"
 import { HomeTopBar } from "@/components/home/home-top-bar"
 import { PlansView } from "@/components/home/plans-view"
 import { PromptSuggestions, type Prompt } from "@/components/home/prompt-suggestions"
 import { Button } from "@/components/ui/button"
-import { useChats } from "@/hooks/use-chats"
+import { useAppChats } from "@/hooks/use-app-chats"
 import { useChatPlanSelection } from "@/hooks/use-chat-plan-selection"
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion"
-import type { ChatEngine } from "@/lib/chat/engine"
-import { mockEngine } from "@/lib/chat/mock-engine"
 import { discoverPlanExamples, joinablePlanExamples, planExamples } from "@/lib/mocks/plans"
 import { generateJoinCode } from "@/lib/plan-code"
 import { findPlanEventIndex } from "@/lib/plan-events"
@@ -42,14 +39,20 @@ const planLookup = /\b(?:find|search|show|browse|look for|see)\b[^.!?]*\bplans?\
  * so its scrollbar is at the far right). Auto margins split the free space above and below the welcome
  * and composer; the composer is the same element before and after, so it keeps its text and focus
  * when it moves.
- * Replies come from `engine` (the scripted one by default; tests and, later, the AI pass their own).
- * While one is on the way the particle dancer and a line saying what Syke is up to show, and the send
- * button becomes Stop. Several chats can be open: the menu lists them,
+ * Chats and replies come from `AppShell` (its `engine` is the scripted one by default; tests and, later, the AI pass their own).
+ * While one is on the way a dot-grid icon and a line saying what Syke is up to show, and the send
+ * button becomes Stop. Several chats can be open: the sidebar lists them,
  * starts a new chat and switches between them, and a chat keeps working while you look at another.
  */
-export function HomeScreen({ engine = mockEngine, plans = planExamples, discover = discoverPlanExamples, joinable = joinablePlanExamples }: { engine?: ChatEngine; plans?: readonly PlanSummary[]; discover?: readonly PlanDiscovery[]; joinable?: readonly PlanSummary[] }) {
-  const { chats, active, newChat, select, send, stop } = useChats(engine)
+export function HomeScreen({ plans = planExamples, discover = discoverPlanExamples, joinable = joinablePlanExamples }: { plans?: readonly PlanSummary[]; discover?: readonly PlanDiscovery[]; joinable?: readonly PlanSummary[] }) {
+  const { active, send, stop, chatRequests } = useAppChats()
   const [view, setView] = useState<"syke" | "plans">("syke")
+  // Starting or opening a chat from the sidebar always shows the chat, even from Plans.
+  const [seenRequests, setSeenRequests] = useState(chatRequests)
+  if (seenRequests !== chatRequests) {
+    setSeenRequests(chatRequests)
+    setView("syke")
+  }
   const [localPlans, setLocalPlans] = useState<PlanSummary[]>([])
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set())
   const [invites, setInvites] = useState<Record<string, PlanCollaborator[]>>({})
@@ -71,7 +74,6 @@ export function HomeScreen({ engine = mockEngine, plans = planExamples, discover
 
   const empty = messages.length === 0
   const busy = status !== null
-  const history = chats.filter((chat) => chat.messages.length > 0).map((chat) => ({ id: chat.id, title: chat.title, working: chat.status !== null }))
 
   function savePlan(plan: PlanSummary) {
     setRemoved((previous) => {
@@ -154,12 +156,13 @@ export function HomeScreen({ engine = mockEngine, plans = planExamples, discover
 
   return (
     // Barely-off white (G10) rather than pure white. Pinned to the window, so the page itself never
-    // scrolls: only the conversation does, and the header and composer stay where they are.
+    // scrolls: only the conversation does, and the header and composer stay where they are. The open
+    // sidebar (AppShell) pushes the whole screen over by --sidebar-w, in step with its slide.
     <Tabs.Root
       ref={shell}
       value={view}
       onValueChange={(value) => setView(PLANS_ENABLED && value === "plans" ? "plans" : "syke")}
-      className="fixed inset-0 overflow-hidden bg-g10 [--fade:var(--color-g10)] dark:bg-background dark:[--fade:var(--background)]"
+      className="fixed inset-0 overflow-hidden bg-g10 [--fade:var(--color-g10)] dark:bg-background dark:[--fade:var(--background)] lg:start-(--sidebar-w) motion-safe:transition-[inset-inline-start] motion-safe:duration-300 motion-safe:ease-(--ease-drawer)"
     >
       <HomeTopBar />
       <Tabs.Panel
@@ -286,12 +289,6 @@ export function HomeScreen({ engine = mockEngine, plans = planExamples, discover
           onSelect={(plan, event, animate) => chatPlan.selectPlan(plan, event, animate && !reducedMotion)}
         />
       )}
-      <HomeMenu
-        chats={history}
-        activeChatId={active.id}
-        onNewChat={() => { newChat(); setView("syke") }}
-        onSelectChat={(id) => { select(id); setView("syke") }}
-      />
     </Tabs.Root>
   )
 }

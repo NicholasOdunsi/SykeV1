@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { DesignNav } from "@/components/design/design-nav"
+import { ThemeSwitcher } from "@/components/theme/theme-switcher"
 
 export const metadata: Metadata = {
   title: { default: "Design system · Syke", template: "%s · Syke design system" },
@@ -16,6 +17,7 @@ export default function DesignLayout({ children }: { children: React.ReactNode }
         <DesignNav />
       </aside>
       <div className="min-w-0 flex-1">{children}</div>
+      <ThemeSwitcher />
     </div>
   )
 }

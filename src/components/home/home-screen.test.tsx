@@ -1,18 +1,25 @@
 import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import type { ReactElement } from "react"
+import { describe, expect, it, vi } from "vitest"
 import { isAbortError, type ChatEngine } from "@/lib/chat/engine"
 import { createMockEngine } from "@/lib/chat/mock-engine"
 import { davidoExample } from "@/lib/mocks/artists"
 import { eventExample, eventGroups } from "@/lib/mocks/events"
+import { AppShell } from "./app-shell"
 import { HomeScreen } from "./home-screen"
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }))
+
+/** The home screen inside the shell that owns its chats and sidebar, as the app renders it. */
+const renderHome = (engine: ChatEngine, ui: ReactElement = <HomeScreen />) => render(<AppShell engine={engine}>{ui}</AppShell>)
 
 const fast = createMockEngine({ thinkingMs: 0 })
 const box = () => screen.getByRole("textbox", { name: "Message Syke" })
 
 describe("HomeScreen", () => {
   it("starts with Ask Syke, a welcome line, the composer and three starters", () => {
-    render(<HomeScreen engine={fast} />)
+    renderHome(fast)
     expect(screen.getByRole("tab", { name: "Ask Syke", selected: true })).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 1, name: "Find your next event in Nigeria" })).toBeInTheDocument()
     expect(box()).toHaveAttribute("placeholder", "Ask Syke about events")
@@ -20,7 +27,7 @@ describe("HomeScreen", () => {
   })
 
   it("answers a typed message with the matching cards and replaces the welcome", async () => {
-    render(<HomeScreen engine={fast} />)
+    renderHome(fast)
     await userEvent.type(box(), "What's on this weekend?{Enter}")
     const log = screen.getByRole("log", { name: "Conversation" })
     expect(log).toHaveTextContent("What's on this weekend?")
@@ -30,7 +37,7 @@ describe("HomeScreen", () => {
   })
 
   it("sends a tapped starter and hides the starters", async () => {
-    render(<HomeScreen engine={fast} />)
+    renderHome(fast)
     await userEvent.click(screen.getByRole("button", { name: "Curate events with my friends" }))
     expect(screen.queryByRole("list", { name: "Suggested questions" })).not.toBeInTheDocument()
     expect(await screen.findByRole("region", { name: "Event comparison" })).toBeInTheDocument()
@@ -44,7 +51,7 @@ describe("HomeScreen", () => {
           signal.addEventListener("abort", () => reject(new DOMException("stopped", "AbortError")))
         }),
     }
-    render(<HomeScreen engine={slow} />)
+    renderHome(slow)
     await userEvent.type(box(), "hello{Enter}")
     expect(await screen.findByRole("status")).toHaveTextContent("Searching the web…")
     await userEvent.click(screen.getByRole("button", { name: "Stop" }))
@@ -55,14 +62,14 @@ describe("HomeScreen", () => {
   })
 
   it("says so when the engine fails", async () => {
-    render(<HomeScreen engine={{ respond: () => Promise.reject(new Error("boom")) }} />)
+    renderHome({ respond: () => Promise.reject(new Error("boom")) })
     await userEvent.type(box(), "hello{Enter}")
     expect(await screen.findByText(/Something went wrong on my side/)).toBeInTheDocument()
     expect(isAbortError(new Error("boom"))).toBe(false)
   })
 
   it("opens the Plans tab with your plans, and answers weekend prompts with a plan card", async () => {
-    render(<HomeScreen engine={fast} />)
+    renderHome(fast)
     const plans = screen.getByRole("tab", { name: "Plans" })
     expect(plans).not.toHaveAttribute("aria-disabled", "true")
     await userEvent.click(plans)
@@ -75,7 +82,7 @@ describe("HomeScreen", () => {
 
   it("adds a chat event to the chosen plan and opens the updated plan from the composer", async () => {
     const user = userEvent.setup()
-    render(<HomeScreen engine={fast} />)
+    renderHome(fast)
     await user.type(box(), "What's on this weekend?{Enter}")
 
     const add = await screen.findByRole("button", { name: "Add Dance Èkó 2026 to a plan" })
@@ -105,7 +112,7 @@ describe("HomeScreen", () => {
   it("creates a plan from the first save and uses its full name in the pill label", async () => {
     const user = userEvent.setup()
     const name = "Lagos December weekend with the whole crew and their friends"
-    render(<HomeScreen engine={fast} plans={[]} />)
+    renderHome(fast, <HomeScreen plans={[]} />)
     await user.type(box(), "What's on this weekend?{Enter}")
     await user.click(await screen.findByRole("button", { name: "Add Dance Èkó 2026 to a plan" }))
     await user.click(within(await screen.findByRole("dialog", { name: "Add to plan" })).getByRole("button", { name: "Create new plan" }))
@@ -118,7 +125,7 @@ describe("HomeScreen", () => {
 
   it("switches the chat destination without moving events between plans", async () => {
     const user = userEvent.setup()
-    render(<HomeScreen engine={fast} />)
+    renderHome(fast)
     await user.type(box(), "What's on this weekend?{Enter}")
     await user.click(await screen.findByRole("button", { name: "Add Dance Èkó 2026 to a plan" }))
     const addToPlan = within(await screen.findByRole("dialog", { name: "Add to plan" }))
@@ -149,7 +156,7 @@ describe("HomeScreen", () => {
         { type: "artist", artist: davidoExample },
       ],
     }
-    render(<HomeScreen engine={engine} />)
+    renderHome(engine)
     await user.type(box(), "Show me events{Enter}")
 
     const single = within(await screen.findByRole("article", { name: "Dance Èkó 2026" }))
@@ -168,20 +175,21 @@ describe("HomeScreen", () => {
     expect(plan.getByText("Davido: ORIADÉ The Residency")).toBeVisible()
   })
 
-  it("keeps every chat: start a new one from the menu, then go back to the first", async () => {
-    render(<HomeScreen engine={fast} />)
+  it("keeps every chat: start a new one from the sidebar, then go back to the first", async () => {
+    renderHome(fast)
     await userEvent.type(box(), "Plan my weekend for me{Enter}")
     expect(await screen.findByRole("button", { name: "Open Weekend in Lagos" })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: "Menu" }))
-    await screen.findByRole("dialog")
-    expect(screen.getByRole("button", { name: "Plan my weekend for me", current: true })).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "New chat" }))
+    // Phone width in tests, so the sidebar slides over as a dialog; the docked one is only shown from lg up.
+    await userEvent.click(screen.getByRole("button", { name: "Open sidebar" }))
+    let sidebar = within(await screen.findByRole("dialog", { name: "Sidebar" }))
+    expect(sidebar.getByRole("button", { name: "Plan my weekend for me", current: true })).toBeInTheDocument()
+    await userEvent.click(sidebar.getByRole("button", { name: "New chat" }))
     expect(await screen.findByRole("heading", { level: 1, name: "Find your next event in Nigeria" })).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole("button", { name: "Menu" }))
-    const menu = await screen.findByRole("dialog")
-    await userEvent.click(within(menu).getByRole("button", { name: "Plan my weekend for me" }))
+    await userEvent.click(screen.getByRole("button", { name: "Open sidebar" }))
+    sidebar = within(await screen.findByRole("dialog", { name: "Sidebar" }))
+    await userEvent.click(sidebar.getByRole("button", { name: "Plan my weekend for me" }))
     expect(await screen.findByRole("button", { name: "Open Weekend in Lagos" })).toBeInTheDocument()
     expect(screen.queryByRole("heading", { level: 1 })).not.toBeInTheDocument()
   })

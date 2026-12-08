@@ -25,7 +25,7 @@ function wait(ms: number, signal: AbortSignal) {
 /**
  * Answers from the scripted scenarios: it picks one by the words used, walks through its status lines
  * as if it were working, then hands back the parts. `thinkingMs` is how long the whole wait lasts, shared
- * between the status lines (about 7 seconds by default, long enough to see the dancer work); tests pass 0.
+ * between the status lines (about 7 seconds by default, long enough to see the thinking icon change); tests pass 0.
  */
 export function createMockEngine({ thinkingMs = 7000 }: { thinkingMs?: number } = {}): ChatEngine {
   return {

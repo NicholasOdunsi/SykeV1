@@ -8,19 +8,17 @@ import {
   isEventLink,
   parseCsvEvent,
   parseJsonEvent,
-  type SubmissionChoices,
 } from "@/lib/submission"
 
 type Errors = Partial<Record<SubmissionFormat, string>>
 
 /**
- * Everything a person has added for one event, across formats, plus their picks where sources disagree.
+ * Everything a person has added for one event, across formats.
  * Files are read in the browser: CSV and JSON for their details, images only for a preview (we can't
  * read a poster here, so its details arrive after submitting). Preview addresses are released on remove.
  */
 export function useSubmissionDraft() {
   const [items, setItems] = useState<SubmissionItem[]>([])
-  const [choices, setChoices] = useState<SubmissionChoices>({})
   const [errors, setErrors] = useState<Errors>({})
   const nextId = useRef(0)
   const latest = useRef(items)
@@ -68,14 +66,11 @@ export function useSubmissionDraft() {
     setItems((prev) => prev.filter((item) => item.id !== id))
   }, [])
 
-  const choose = useCallback((field: keyof SubmissionChoices, value: string) => setChoices((prev) => ({ ...prev, [field]: value })), [])
-
   const reset = useCallback(() => {
     latest.current.forEach((item) => item.previewUrl && URL.revokeObjectURL(item.previewUrl))
     setItems([])
-    setChoices({})
     setErrors({})
   }, [])
 
-  return { items, choices, errors, addFiles, addText, addLink, remove, choose, reset }
+  return { items, errors, addFiles, addText, addLink, remove, reset }
 }
